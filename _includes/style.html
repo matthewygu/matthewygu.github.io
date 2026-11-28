@@ -250,7 +250,11 @@
     padding-left: 14px !important;
     padding-right: 14px !important;
   }
-  .nav-links .nav-link:hover { opacity: 0.85; }
+  /* Hover just brightens the white text (the theme turns it accent blue) */
+  .nav-links .nav-link:hover {
+    opacity: 0.85;
+    color: inherit !important;
+  }
 
   /* ---------- Footer: copyright only ---------- */
   .footer > *:not(:first-child) { display: none !important; }
@@ -304,7 +308,16 @@
   }
   summary.course-row { cursor: pointer; list-style: none; }
   summary.course-row::-webkit-details-marker { display: none; }
-  .course-name { font-weight: 500; }
+  .course-name {
+    font-weight: 500;
+    transition: transform 0.2s ease;
+  }
+  /* Hover: the course name eases a few px right, semester + chevron darken */
+  summary.course-row:hover .course-name,
+  summary.course-row:focus-visible .course-name { transform: translateX(5px); }
+  @media (prefers-reduced-motion: reduce) {
+    .course-name { transition: none; }
+  }
   .course-when {
     display: inline-flex;
     align-items: center;
