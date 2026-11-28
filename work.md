@@ -6,10 +6,8 @@ title: Work
 {% include style.html %}
 <style>
   .nav-links .nav-link[href$="work.html"] {
-    font-weight: 700 !important;
-    text-decoration: underline !important;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 6px;
+    opacity: 1 !important;
+    font-weight: 600 !important;
   }
 </style>
 
