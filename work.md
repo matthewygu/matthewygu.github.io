@@ -13,8 +13,6 @@ title: Work
 
 <div class="page wide" markdown="1">
 
-# Work
-
 ## Research
 
 <div class="entry" markdown="0">
