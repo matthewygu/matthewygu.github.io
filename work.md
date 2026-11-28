@@ -20,36 +20,32 @@ title: Work
 <div class="card">
 <div class="card-thumb"></div>
 <div class="card-body">
-<h3>MuJoCo Drone Simulation</h3>
+<h3 class="card-title"><a href="/projects/drone-sim.html">MuJoCo Drone Simulation</a></h3>
 <p>[One-line summary.]</p>
-<p class="card-links"><a href="#">Code</a> · <a href="#">Write-up</a></p>
 </div>
 </div>
 
 <div class="card">
 <div class="card-thumb"></div>
 <div class="card-body">
-<h3>BorealTC Terrain Classification Audit</h3>
+<h3 class="card-title"><a href="/projects/borealtc-audit.html">BorealTC Terrain Classification Audit</a></h3>
 <p>[One-line summary.]</p>
-<p class="card-links"><a href="#">Report</a> · <a href="#">Code</a></p>
 </div>
 </div>
 
 <div class="card">
 <div class="card-thumb"></div>
 <div class="card-body">
-<h3>NUMap Degree Planner</h3>
+<h3 class="card-title"><a href="/projects/numap.html">NUMap Degree Planner</a></h3>
 <p>[One-line summary.]</p>
-<p class="card-links"><a href="#">Code</a> · <a href="#">Write-up</a></p>
 </div>
 </div>
 
 <div class="card">
 <div class="card-thumb"></div>
 <div class="card-body">
-<h3>Vision Room Tracking</h3>
+<h3 class="card-title"><a href="/projects/vision-room-tracking.html">Vision Room Tracking</a></h3>
 <p>[One-line summary.]</p>
-<p class="card-links"><a href="#">Code</a> · <a href="#">Write-up</a></p>
 </div>
 </div>
 
@@ -63,14 +59,12 @@ title: Work
 <h3>[Paper title]</h3>
 <p class="meta">[Authors, with your name in bold] · [Venue or status, year]</p>
 <p>[One-line summary of the paper.]</p>
-<p class="links"><a href="#">Paper</a> · <a href="#">Code</a></p>
 </div>
 
 <div class="entry" markdown="0">
 <h3>[Second paper title]</h3>
 <p class="meta">[Authors] · [Venue or status, year]</p>
 <p>[One-line summary of the paper.]</p>
-<p class="links"><a href="#">Paper</a></p>
 </div>
 
 </div>
