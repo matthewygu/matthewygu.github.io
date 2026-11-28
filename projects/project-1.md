@@ -1,6 +1,6 @@
 ---
 layout: project
-title: MuJoCo Drone Simulation
+title: "[Project 1]"
 ---
 
 ## Overview

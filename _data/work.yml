@@ -18,7 +18,7 @@
 #    summary:  One line under the title (also shown on the project page)
 #    link:     Where the card goes. For a project page in /projects,
 #              use /projects/<file-name>.html
-#    image:    (optional) Thumbnail, e.g. /images/drone.jpg
+#    image:    (optional) Thumbnail, e.g. /images/my-project.jpg
 #              Leave it out for a plain gray box.
 #
 #  To add a project page: copy projects/_template.md, rename it
@@ -27,22 +27,22 @@
 # ------------------------------------------------------------
 
 projects:
-  - title: MuJoCo Drone Simulation
+  - title: "[Project 1]"
     summary: "[One-line summary.]"
-    link: /projects/drone-sim.html
-    # image: /images/drone-sim.jpg
+    link: /projects/project-1.html
+    # image: /images/project-1.jpg
 
-  - title: BorealTC Terrain Classification Audit
+  - title: "[Project 2]"
     summary: "[One-line summary.]"
-    link: /projects/borealtc-audit.html
+    link: /projects/project-2.html
 
-  - title: NUMap Degree Planner
+  - title: "[Project 3]"
     summary: "[One-line summary.]"
-    link: /projects/numap.html
+    link: /projects/project-3.html
 
-  - title: Vision Room Tracking
+  - title: "[Project 4]"
     summary: "[One-line summary.]"
-    link: /projects/vision-room-tracking.html
+    link: /projects/project-4.html
 
 # ------------------------------------------------------------
 #  RESEARCH  (the list below the cards)
