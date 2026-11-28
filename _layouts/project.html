@@ -1,0 +1,42 @@
+---
+layout: default
+---
+{% comment %}
+  Wraps every project page: back links, title, summary.
+  The title and summary come from this project's card in _data/work.yml
+  (matched by link), so you only write them once.
+  You shouldn't need to edit this file.
+{% endcomment %}
+{% assign card = site.data.work.projects | where: "link", page.url | first %}
+{% assign heading = card.title | default: page.title %}
+{% assign summary = page.summary | default: card.summary %}
+{% include style.html %}
+<style>
+  .nav-links .nav-link[href$="work.html"] {
+    opacity: 1 !important;
+    font-weight: 600 !important;
+  }
+</style>
+
+<div class="page">
+
+  <nav class="back-top">
+    <a class="back-link" href="{{ '/work.html' | relative_url }}">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Work
+    </a>
+  </nav>
+
+  <h1>{{ heading }}</h1>
+  {% if summary %}<p class="project-summary">{{ summary }}</p>{% endif %}
+
+  {{ content }}
+
+  <nav class="back-bottom">
+    <a class="back-link" href="{{ '/work.html' | relative_url }}">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to all work
+    </a>
+  </nav>
+
+</div>

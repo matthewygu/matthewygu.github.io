@@ -1,0 +1,58 @@
+---
+layout: default
+---
+{% comment %}
+  Builds the Work page from _data/work.yml.
+  You shouldn't need to edit this file — edit _data/work.yml instead.
+{% endcomment %}
+{% include style.html %}
+<style>
+  .nav-links .nav-link[href$="work.html"] {
+    opacity: 1 !important;
+    font-weight: 600 !important;
+  }
+</style>
+
+<div class="page wide">
+
+  <h2>Projects</h2>
+
+  <div class="projects">
+  {% for p in site.data.work.projects %}
+    <div class="card">
+      <div class="card-thumb">
+        {% if p.image %}<img src="{{ p.image | relative_url }}" alt="" loading="lazy">{% endif %}
+      </div>
+      <div class="card-body">
+        <h3 class="card-title"><a href="{{ p.link | relative_url }}">{{ p.title }}</a></h3>
+        {% if p.summary %}<p>{{ p.summary }}</p>{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+
+  {% if site.data.work.research.size > 0 %}
+  <hr>
+
+  <h2>Research</h2>
+
+  {% for r in site.data.work.research %}
+  <div class="entry">
+    <h3>{{ r.title }}</h3>
+    {% if r.authors or r.venue %}
+    <p class="meta">
+      {{ r.authors | markdownify | remove: '<p>' | remove: '</p>' | strip }}{% if r.authors and r.venue %} · {% endif %}{{ r.venue }}
+    </p>
+    {% endif %}
+    {% if r.summary %}<p>{{ r.summary }}</p>{% endif %}
+    {% if r.links %}
+    <p class="links">
+      {% for l in r.links %}<a href="{{ l.url }}">{{ l.label }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}
+    </p>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {{ content }}
+</div>

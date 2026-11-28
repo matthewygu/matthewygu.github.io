@@ -1,0 +1,71 @@
+# ============================================================
+#  WORK PAGE CONTENT  →  shows up at /work.html
+# ============================================================
+#
+#  Edit this file and the Work page updates. Nothing else to touch.
+#
+#  Rules of thumb:
+#    - Each item starts with a dash ( - ) and its fields are indented 2 spaces.
+#    - Order here = order on the page.
+#    - Delete a line to hide that field. Wrap text in "quotes" if it
+#      contains a colon ( : ) or starts with a special character.
+#    - Delete a whole item to remove it; copy-paste one to add another.
+#
+# ------------------------------------------------------------
+#  PROJECTS  (the clickable cards)
+# ------------------------------------------------------------
+#    title:    Card heading (also used as the heading on the project page)
+#    summary:  One line under the title (also shown on the project page)
+#    link:     Where the card goes. For a project page in /projects,
+#              use /projects/<file-name>.html
+#    image:    (optional) Thumbnail, e.g. /images/drone.jpg
+#              Leave it out for a plain gray box.
+#
+#  To add a project page: copy projects/_template.md, rename it
+#  (e.g. projects/my-thing.md), then add a card below with
+#  link: /projects/my-thing.html
+# ------------------------------------------------------------
+
+projects:
+  - title: MuJoCo Drone Simulation
+    summary: "[One-line summary.]"
+    link: /projects/drone-sim.html
+    # image: /images/drone-sim.jpg
+
+  - title: BorealTC Terrain Classification Audit
+    summary: "[One-line summary.]"
+    link: /projects/borealtc-audit.html
+
+  - title: NUMap Degree Planner
+    summary: "[One-line summary.]"
+    link: /projects/numap.html
+
+  - title: Vision Room Tracking
+    summary: "[One-line summary.]"
+    link: /projects/vision-room-tracking.html
+
+# ------------------------------------------------------------
+#  RESEARCH  (the list below the cards)
+# ------------------------------------------------------------
+#    title:    Paper title
+#    authors:  Author list. Put **two asterisks** around your name to bold it.
+#    venue:    Venue or status and year, e.g. "ICRA 2026" or "Under review, 2026"
+#    summary:  One line about the paper
+#    links:    (optional) Any number of label/url pairs, e.g.
+#                links:
+#                  - label: PDF
+#                    url: https://arxiv.org/abs/...
+#                  - label: Code
+#                    url: https://github.com/...
+# ------------------------------------------------------------
+
+research:
+  - title: "[Paper title]"
+    authors: "[Authors, with **Matthew Gu** in bold]"
+    venue: "[Venue or status, year]"
+    summary: "[One-line summary of the paper.]"
+
+  - title: "[Second paper title]"
+    authors: "[Authors]"
+    venue: "[Venue or status, year]"
+    summary: "[One-line summary of the paper.]"
