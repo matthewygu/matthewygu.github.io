@@ -1,14 +1,14 @@
+---
+layout: default
+title: Work
+---
+
 {% include style.html %}
 <style>
   a[href="/work.html"] { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; }
 </style>
 
 <div class="page" markdown="1">
-
----
-layout: default
-title: Work
----
 
 # Work
 
