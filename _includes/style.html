@@ -259,7 +259,7 @@
     align-items: center;
     gap: 6px;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 0.88rem;
+    font-size: 1rem;
     font-weight: 500;
     letter-spacing: 0.01em;
     color: var(--back-link) !important;
@@ -271,21 +271,27 @@
   .back-link:focus-visible { color: var(--back-link-hover) !important; }
   .back-link svg { transition: transform 0.2s; }
   .back-link:hover svg { transform: translateX(-3px); }
-  .back-top { margin-bottom: 1.4rem; }
-  .back-bottom {
-    margin-top: 3.5rem;
-    padding-top: 1.2rem;
-    border-top: 1px solid rgba(128, 128, 128, 0.2);
+  /* Project page header: back link + title + summary, grouped tightly,
+     then a clear break before the write-up starts. */
+  .project-header { margin-bottom: 2.75rem; }
+  .project-header .back-top {
+    margin: 0 0 0.9rem;
+    margin-left: -2px; /* line the arrow up with the title */
   }
-  .page .project-summary {
+  .page .project-header h1 {
+    font-size: 2.5rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.5rem;
+  }
+  .page .project-header .project-summary {
     font-size: 1.15rem;
     color: var(--back-link);
-    margin: 0 0 1.5rem;
+    margin: 0;
   }
 </style>
 
 <div class="theme-switch" role="group" aria-label="Color theme">
-  <button type="button" data-theme-choice="system">System</button>
   <button type="button" data-theme-choice="light">Light</button>
   <button type="button" data-theme-choice="dark">Dark</button>
 </div>
@@ -295,8 +301,15 @@
   function saved() {
     try { return localStorage.getItem("theme"); } catch (e) { return null; }
   }
+  var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+  // Until the visitor picks one, follow their computer's setting.
+  function current() {
+    var s = saved();
+    if (s === "light" || s === "dark") { return s; }
+    return systemDark.matches ? "dark" : "light";
+  }
   function sync() {
-    var choice = saved() || "system";
+    var choice = current();
     document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-choice") === choice));
     });
@@ -306,10 +319,7 @@
   document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
     b.addEventListener("click", function () {
       var c = b.getAttribute("data-theme-choice");
-      try {
-        if (c === "system") { localStorage.removeItem("theme"); }
-        else { localStorage.setItem("theme", c); }
-      } catch (e) {}
+      try { localStorage.setItem("theme", c); } catch (e) {}
       if (window.applyTheme) { window.applyTheme(c); }
       sync();
     });
@@ -320,6 +330,7 @@
   }
   document.addEventListener("DOMContentLoaded", reapply);
   window.addEventListener("load", reapply);
+  if (systemDark.addEventListener) { systemDark.addEventListener("change", sync); }
   sync();
 })();
 </script>

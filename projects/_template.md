@@ -7,8 +7,8 @@
 #        link: /projects/my-project.html
 #     The heading and one-line summary at the top of the page come
 #     from that card, so you don't write them here.
-#  4. Write the page below in plain Markdown. The back links at the
-#     top and bottom are added automatically.
+#  4. Write the page below in plain Markdown. The back link at the
+#     top is added automatically.
 layout: project
 title: My Project
 ---

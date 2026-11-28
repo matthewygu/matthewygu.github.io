@@ -1,0 +1,46 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page.title }} - {{ site.title }}</title>
+    <link rel="stylesheet" href="{{ site.baseurl }}/assets/camino.css"/>
+    <link id="camino-light" rel="stylesheet" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" href="{{ site.baseurl }}/assets/camino-light.css"/>
+    <link id="camino-dark" rel="stylesheet" media="(prefers-color-scheme: dark)" href="{{ site.baseurl }}/assets/camino-dark.css"/>
+    <script>
+      (function () {
+        var light = document.getElementById("camino-light");
+        var dark = document.getElementById("camino-dark");
+        var lightSystem = light.media;
+        var darkSystem = dark.media;
+        window.applyTheme = function (choice) {
+          var root = document.documentElement;
+          if (choice === "light") {
+            light.media = "all"; dark.media = "not all";
+            root.setAttribute("data-theme", "light");
+          } else if (choice === "dark") {
+            light.media = "not all"; dark.media = "all";
+            root.setAttribute("data-theme", "dark");
+          } else {
+            light.media = lightSystem; dark.media = darkSystem;
+            root.removeAttribute("data-theme");
+          }
+        };
+        var saved = null;
+        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        window.applyTheme(saved);
+      })();
+    </script>
+    <link rel="stylesheet" href="{{ site.baseurl }}/assets/camino-ghpages.css"/>
+    <link rel="stylesheet" href="{{ site.baseurl }}/assets/dracula.css"/>
+    <link href="https://fonts.googleapis.com/css?family=Crimson+Text" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+    <meta name="theme-color" content="{{ site.camino.theme.navbar }}">
+</head>
