@@ -40,8 +40,22 @@
     --footer-color: #8e8e93;
     --thumb-background: #3a3a3c;
   }
-  :root[data-theme="light"] .page a { color: #0071e3; }
-  :root[data-theme="dark"] .page a { color: #2997ff; }
+  /* ---------- Links in page text: text color + faint underline ---------- */
+  .page p a,
+  .page li a {
+    color: inherit !important;
+    text-decoration: underline !important;
+    text-decoration-color: rgba(128, 128, 128, 0.4) !important;
+    text-decoration-thickness: 1px !important;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s;
+  }
+  .page p a:hover,
+  .page li a:hover,
+  .page p a:focus-visible,
+  .page li a:focus-visible {
+    text-decoration-color: currentColor !important;
+  }
 
   /* ---------- Theme switch (top right) ---------- */
   .theme-switch {
