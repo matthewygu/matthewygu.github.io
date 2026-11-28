@@ -5,7 +5,7 @@ title: About
 
 {% include style.html %}
 <style>
-  a[href="/index.html"] { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; }
+  .nav-header a[href$="index.html"] { font-weight: 700 !important; text-decoration: underline !important; text-underline-offset: 6px; }
 </style>
 
 <div class="page" markdown="1">
