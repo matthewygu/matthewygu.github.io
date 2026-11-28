@@ -11,28 +11,68 @@ title: Work
   }
 </style>
 
-<div class="page" markdown="1">
+<div class="page wide" markdown="1">
 
 # Work
 
 ## Research
 
-### [Paper title]
-*[Authors, with your name in bold] · [Venue or status, year]*
+<div class="entry" markdown="0">
+<h3>[Paper title]</h3>
+<p class="meta">[Authors, with your name in bold] · [Venue or status, year]</p>
+<p>[One-line summary of the paper.]</p>
+<p class="links"><a href="#">Paper</a> · <a href="#">Code</a></p>
+</div>
 
-[One-line summary of the paper.]
-
-[Paper](link) · [Code](link)
+<div class="entry" markdown="0">
+<h3>[Second paper title]</h3>
+<p class="meta">[Authors] · [Venue or status, year]</p>
+<p>[One-line summary of the paper.]</p>
+<p class="links"><a href="#">Paper</a></p>
+</div>
 
 ---
 
 ## Projects
 
-### [Project name]
-![Short description](/images/project-name/preview.png)
+<div class="projects" markdown="0">
 
-[One-line summary.] **My role:** [what you did].
+<div class="card">
+<div class="card-thumb"></div>
+<div class="card-body">
+<h3>MuJoCo Drone Simulation</h3>
+<p>[One-line summary.]</p>
+<p class="card-links"><a href="#">Code</a> · <a href="#">Write-up</a></p>
+</div>
+</div>
 
-[Code](link) · [Write-up](link)
+<div class="card">
+<div class="card-thumb"></div>
+<div class="card-body">
+<h3>BorealTC Terrain Classification Audit</h3>
+<p>[One-line summary.]</p>
+<p class="card-links"><a href="#">Code</a> · <a href="#">Write-up</a></p>
+</div>
+</div>
+
+<div class="card">
+<div class="card-thumb"></div>
+<div class="card-body">
+<h3>NUMap Degree Planner</h3>
+<p>[One-line summary.]</p>
+<p class="card-links"><a href="#">Code</a> · <a href="#">Write-up</a></p>
+</div>
+</div>
+
+<div class="card">
+<div class="card-thumb"></div>
+<div class="card-body">
+<h3>Vision Room Tracking</h3>
+<p>[One-line summary.]</p>
+<p class="card-links"><a href="#">Code</a> · <a href="#">Write-up</a></p>
+</div>
+</div>
+
+</div>
 
 </div>
