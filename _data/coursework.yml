@@ -10,7 +10,9 @@
 #    semester, most relevant first.
 #  - Each course:
 #      name:   Course number and name, e.g. "CS 4610 Robotic Science and Systems"
-#      when:   (optional) Semester taken, e.g. "Spring 2027" (shown on the right)
+#      when:   (optional) Semester, e.g. "Spring 2027" (shown on the right).
+#              On the page, the current semester shows as "In progress" and
+#              future ones as "Registered", automatically, based on today's date.
 #      about:  (optional) Description shown when someone clicks the course.
 #              A sentence or a short paragraph. **bold**, *italic* and
 #              [links](https://...) work. Leave it out and the row isn't clickable.

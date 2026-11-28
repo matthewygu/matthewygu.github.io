@@ -34,7 +34,7 @@ layout: default
     <details class="course">
       <summary class="course-row">
         <span class="course-name">{{ c.name }}</span>
-        <span class="course-when">{{ c.when }}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="course-when" data-term="{{ c.when }}">{{ c.when }}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </summary>
       <div class="course-about">{{ c.about | markdownify }}</div>
     </details>
@@ -42,7 +42,7 @@ layout: default
     <div class="course">
       <div class="course-row">
         <span class="course-name">{{ c.name }}</span>
-        <span class="course-when">{{ c.when }}</span>
+        <span class="course-when" data-term="{{ c.when }}">{{ c.when }}</span>
       </div>
     </div>
     {% endif %}
@@ -52,3 +52,21 @@ layout: default
 
   {{ content }}
 </div>
+
+<script>
+/* Current semester shows "In progress", future ones "Registered" (you can only
+   register one term ahead); past semesters keep their date. Uses the visitor's
+   date, so the labels never go stale. */
+(function () {
+  var months = { Spring: [0, 3], Summer: [4, 7], Fall: [8, 11] }; // Jan–Apr, May–Aug, Sep–Dec
+  var now = new Date();
+  document.querySelectorAll("[data-term]").forEach(function (el) {
+    var m = /(Spring|Summer|Fall)\s+(\d{4})/.exec(el.getAttribute("data-term"));
+    if (!m) { return; }
+    var y = +m[2], r = months[m[1]];
+    var start = new Date(y, r[0], 1), end = new Date(y, r[1] + 1, 1);
+    var label = now < start ? "Registered" : now < end ? "In progress" : "";
+    if (label) { el.firstChild.textContent = label; }
+  });
+})();
+</script>
