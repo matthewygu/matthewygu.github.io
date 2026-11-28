@@ -10,7 +10,6 @@ plugins:
   - jekyll-sitemap
   - jekyll-feed
 
-webmaster_email: matthewguisme@gmail.com
 copyright: "© 2026 Matthew Gu. All rights reserved."
 
 navigation:
