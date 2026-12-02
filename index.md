@@ -20,7 +20,7 @@ Hi! I'm a CS + IE student at Northeastern fascinated by robotics and autonomous 
 - Email: [gu.ma@northeastern.edu](mailto:gu.ma@northeastern.edu)
 - LinkedIn: [linkedin.com/in/iammg](https://www.linkedin.com/in/iammg/)
 - GitHub: [github.com/matthewygu](https://github.com/matthewygu)
-- Coursework: [robotics & ML, math, CS](/coursework.html)
+- Coursework: [machine learning & robotics, mathematics & optimization, computer science](/coursework.html)
 - CV: [PDF](/files/cv.pdf)
 
 </div>
