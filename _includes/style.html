@@ -291,6 +291,8 @@
   .back-link:hover svg { transform: translateX(-3px); }
 
   /* ---------- Coursework page: one row per course, click to expand ---------- */
+  /* A bit wider than other pages so long course titles stay on one line */
+  .page.coursework { max-width: 800px; }
   .course-group { margin-bottom: 2rem; }
   .page .course-group h2 {
     font-size: 1.2rem;
@@ -308,6 +310,30 @@
   }
   summary.course-row { cursor: pointer; list-style: none; }
   summary.course-row::-webkit-details-marker { display: none; }
+  /* "G" badge for graduate-level courses (rows + the key under the title) */
+  .level-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 6px;
+    position: relative;
+    top: -1px;
+    font-size: 0.62rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--back-link);
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    border-radius: 4px;
+    cursor: default;
+  }
+  .page .course-key {
+    font-size: 0.92rem;
+    color: var(--back-link);
+    margin: 0;
+  }
+  .course-key .level-badge { margin: 0 4px 0 0; }
   .course-name {
     font-weight: 500;
     transition: transform 0.2s ease;
@@ -328,6 +354,8 @@
     white-space: nowrap;
   }
   .course-when svg { transition: transform 0.2s; }
+  /* Rows without a description: same width as the chevron, so dates line up */
+  .chevron-space { display: inline-block; width: 14px; }
   summary.course-row:hover .course-when { color: var(--back-link-hover); }
   details.course[open] .course-when svg { transform: rotate(180deg); }
   .course-about { padding: 0 0 0.9rem; }

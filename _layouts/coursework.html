@@ -14,7 +14,7 @@ layout: default
   }
 </style>
 
-<div class="page">
+<div class="page coursework">
 
   <header class="project-header">
     <nav class="back-top">
@@ -24,28 +24,20 @@ layout: default
       </a>
     </nav>
     <h1>{{ page.title }}</h1>
+    {% if cw.graduate_count > 0 %}
+    <p class="course-key">{% include level-badge.html %} Graduate-level course</p>
+    {% endif %}
   </header>
 
+  {% comment %}
+    Courses arrive already sorted (by level, department, number) from
+    _plugins/coursework.rb. Each one is rendered by _includes/course.html.
+  {% endcomment %}
   {% for g in cw.groups %}
   <section class="course-group">
     <h2>{{ g.name }}</h2>
     {% for c in g.courses %}
-    {% if c.about %}
-    <details class="course">
-      <summary class="course-row">
-        <span class="course-name">{{ c.name }}</span>
-        <span class="course-when" data-term="{{ c.when }}">{{ c.when }}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      </summary>
-      <div class="course-about">{{ c.about | markdownify }}</div>
-    </details>
-    {% else %}
-    <div class="course">
-      <div class="course-row">
-        <span class="course-name">{{ c.name }}</span>
-        <span class="course-when" data-term="{{ c.when }}">{{ c.when }}</span>
-      </div>
-    </div>
-    {% endif %}
+    {% include course.html course=c %}
     {% endfor %}
   </section>
   {% endfor %}

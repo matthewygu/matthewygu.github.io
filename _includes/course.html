@@ -1,0 +1,32 @@
+{% comment %}
+  One course row on the Coursework page.
+
+  Usage:  {% include course.html course=c %}
+  where c is a course from _plugins/coursework.rb: label, when, description,
+  graduate (true for 5000-level and up), plus code, title, subject, number, level.
+
+  With a description, the row is a button that expands to show it.
+  Without one, it's a plain row that lines up with the others.
+{% endcomment %}
+{%- assign c = include.course -%}
+{%- capture chevron -%}
+  {%- if c.description -%}
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  {%- else -%}
+    <span class="chevron-space" aria-hidden="true"></span>
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture row -%}
+  <span class="course-name">{{ c.label }}{% if c.graduate %}{% include level-badge.html %}{% endif %}</span>
+  <span class="course-when" data-term="{{ c.when }}">{{ c.when }}{{ chevron }}</span>
+{%- endcapture -%}
+{% if c.description %}
+<details class="course">
+  <summary class="course-row">{{ row }}</summary>
+  <div class="course-about">{{ c.description | markdownify }}</div>
+</details>
+{% else %}
+<div class="course">
+  <div class="course-row">{{ row }}</div>
+</div>
+{% endif %}
