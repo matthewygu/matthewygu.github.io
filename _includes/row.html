@@ -1,0 +1,20 @@
+{%- comment -%}
+  Images (or short video clips) side by side, with an optional caption:
+    {% include row.html images="before.jpg, after.jpg" caption="Before and after." %}
+  Videos in a row play silently on loop, like a GIF.
+  On phones the row stacks into a column.
+{%- endcomment -%}
+{%- assign items = include.images | split: "," -%}
+<figure class="media-row"><div class="media-row-items" style="--n: {{ items.size }}">
+{%- for item in items -%}
+  {%- assign file = item | strip -%}
+  {%- assign ext = file | split: "." | last | downcase -%}
+  {%- if ext == "mp4" or ext == "webm" or ext == "mov" or ext == "m4v" -%}
+<video src="{{ file }}" autoplay muted loop playsinline></video>
+  {%- else -%}
+<img src="{{ file }}" alt="" loading="lazy">
+  {%- endif -%}
+{%- endfor -%}
+</div>
+{%- if include.caption -%}<figcaption>{{ include.caption | markdownify | remove: "<p>" | remove: "</p>" | strip }}</figcaption>{%- endif -%}
+</figure>

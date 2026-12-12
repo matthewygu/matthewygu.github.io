@@ -2,12 +2,24 @@
 layout: default
 ---
 {% comment %}
-  Wraps every project page: back links, title, summary.
+  Wraps every project page: back link, title, summary, previous/next links,
+  click-to-enlarge for images, and a table of contents (built from the
+  page's ## headings; shown on wide screens when there are 3 or more).
   The title and summary come from this project's card in _data/work.yml
-  (matched by link), so you only write them once.
+  (matched by link), so you only write them once. Previous/next follow the
+  order of the cards there (cards linking off-site are skipped).
   You shouldn't need to edit this file.
 {% endcomment %}
-{% assign card = site.data.work.projects | where: "link", page.url | first %}
+{% assign card = nil %}
+{% assign prev = nil %}
+{% assign next = nil %}
+{% for p in site.data.work.projects %}
+  {% if p.link contains "://" %}{% continue %}{% endif %}
+  {% assign link = p.link | append: "/" | replace: "//", "/" %}
+  {% if card and next == nil %}{% assign next = p %}{% endif %}
+  {% if p.link == page.url or link == page.url %}{% assign card = p %}{% endif %}
+  {% unless card %}{% assign prev = p %}{% endunless %}
+{% endfor %}
 {% assign heading = card.title | default: page.title %}
 {% assign summary = page.summary | default: card.summary %}
 {% include style.html %}
@@ -18,7 +30,23 @@ layout: default
   }
 </style>
 
+{% assign sections = content | split: '<h2 id="' %}
 <div class="page">
+
+  {% if sections.size > 3 %}
+  <aside class="toc" aria-label="On this page">
+    <nav class="toc-inner">
+      <ul>
+        <li class="toc-track" aria-hidden="true"><span class="toc-fill"></span></li>
+      {% for part in sections offset: 1 %}
+        {% assign id = part | split: '"' | first %}
+        {% assign label = part | split: '</h2>' | first | remove_first: id | remove_first: '">' | strip_html | strip %}
+        <li><a href="#{{ id }}"><span class="toc-dot" aria-hidden="true"></span><span class="toc-label">{{ label }}</span></a></li>
+      {% endfor %}
+      </ul>
+    </nav>
+  </aside>
+  {% endif %}
 
   <header class="project-header">
     <nav class="back-top">
@@ -33,4 +61,153 @@ layout: default
 
   {{ content }}
 
+  {% if card %}{% if prev or next %}
+  <nav class="project-pager" aria-label="More projects">
+    {% if prev %}
+    <a class="pager-link prev" href="{{ prev.link | append: '/' | replace: '//', '/' | relative_url }}">
+      <span class="pager-label"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span>
+      <span class="pager-title">{{ prev.title }}</span>
+    </a>
+    {% else %}<span></span>{% endif %}
+    {% if next %}
+    <a class="pager-link next" href="{{ next.link | append: '/' | replace: '//', '/' | relative_url }}">
+      <span class="pager-label">Next<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="pager-title">{{ next.title }}</span>
+    </a>
+    {% endif %}
+  </nav>
+  {% endif %}{% endif %}
+
 </div>
+
+<div class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged image" tabindex="-1">
+  <figure><img alt=""><figcaption></figcaption></figure>
+</div>
+
+<script>
+/* Table of contents as a progress track: a ring per section fills in once
+   you reach it, and the line between rings fills as you scroll. */
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+  if (!links.length) { return; }
+  var track = document.querySelector(".toc-track");
+  var fill = document.querySelector(".toc-fill");
+  var dots = links.map(function (a) { return a.querySelector(".toc-dot"); });
+  var heads = links.map(function (a) {
+    return document.getElementById(decodeURIComponent(a.hash.slice(1)));
+  });
+  var centers = [];
+  var ticking = false;
+  var pinned = -1; // a clicked section stays current until the reader scrolls
+
+  function measure() { // ring centers, relative to the list
+    centers = dots.map(function (d) { return d.offsetTop + d.offsetHeight / 2; });
+    track.style.top = centers[0] + "px";
+    track.style.height = (centers[centers.length - 1] - centers[0]) + "px";
+  }
+
+  function update() {
+    ticking = false;
+    var line = window.innerHeight * 0.3; // a section counts as reached here
+    var tops = heads.map(function (h) { return h ? h.getBoundingClientRect().top : Infinity; });
+    var current = -1;
+    tops.forEach(function (t, i) { if (t <= line) { current = i; } });
+    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    if (atBottom) { current = links.length - 1; }
+    // Sections near the end can't scroll up to the line; honor the click.
+    if (pinned >= 0) { current = pinned; }
+
+    var filled = 0;
+    if (current >= 0) {
+      filled = centers[current] - centers[0];
+      if (current < links.length - 1 && pinned < 0) {
+        var f = (line - tops[current]) / (tops[current + 1] - tops[current]);
+        f = Math.max(0, Math.min(1, f));
+        filled += f * (centers[current + 1] - centers[current]);
+      }
+    }
+    fill.style.height = filled + "px";
+
+    links.forEach(function (a, i) {
+      a.parentNode.classList.toggle("reached", i <= current);
+      if (i === current) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); }
+    });
+  }
+
+  function refresh() { measure(); update(); }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+
+  links.forEach(function (a, i) {
+    a.addEventListener("click", function () { pinned = i; update(); });
+  });
+  // The reader scrolling on their own releases the clicked section.
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (type) {
+    window.addEventListener(type, function (e) {
+      if (pinned >= 0 && !(e.target.closest && e.target.closest(".toc"))) { pinned = -1; update(); }
+    }, { passive: true });
+  });
+
+  // Re-measure whenever label sizes change (web fonts, math rendering).
+  if (window.ResizeObserver) { new ResizeObserver(refresh).observe(track.parentNode); }
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(refresh); }
+  window.addEventListener("resize", refresh);
+  window.addEventListener("load", refresh); // images change where headings sit
+  refresh();
+})();
+
+/* Click an image to see it full screen. Only images that have more detail
+   than shown (or are marked .pixel) can be enlarged. Click or Esc closes. */
+(function () {
+  var box = document.querySelector(".lightbox");
+  var big = box.querySelector("img");
+  var cap = box.querySelector("figcaption");
+  var opener = null;
+  var hideTimer = null;
+  var images = document.querySelectorAll(".page figure img");
+
+  function mark(img) {
+    var ok = !img.closest("a") &&
+      (img.classList.contains("pixel") || img.naturalWidth > img.clientWidth + 1);
+    img.classList.toggle("zoomable", ok);
+    if (ok) { img.setAttribute("tabindex", "0"); } else { img.removeAttribute("tabindex"); }
+  }
+  images.forEach(function (img) {
+    if (img.complete) { mark(img); } else { img.addEventListener("load", function () { mark(img); }); }
+  });
+  window.addEventListener("resize", function () { images.forEach(mark); });
+
+  function open(img) {
+    clearTimeout(hideTimer); // reopening right after closing: cancel the pending hide
+    opener = img;
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    big.className = img.classList.contains("pixel") ? "pixel" : "";
+    var fc = img.closest("figure").querySelector("figcaption");
+    cap.innerHTML = fc ? fc.innerHTML : "";
+    cap.hidden = !fc;
+    box.hidden = false;
+    document.documentElement.classList.add("lightbox-open");
+    requestAnimationFrame(function () { box.classList.add("open"); });
+    box.focus();
+  }
+  function close() {
+    box.classList.remove("open");
+    document.documentElement.classList.remove("lightbox-open");
+    hideTimer = setTimeout(function () { box.hidden = true; big.removeAttribute("src"); }, 200);
+    if (opener) { opener.focus({ preventScroll: true }); }
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target.matches(".page figure img.zoomable")) { open(e.target); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!box.hidden && e.key === "Escape") { close(); }
+    else if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("img.zoomable")) {
+      e.preventDefault(); open(e.target);
+    }
+  });
+  box.addEventListener("click", close);
+})();
+</script>

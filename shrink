@@ -1,0 +1,441 @@
+#!/usr/bin/env python3
+"""
+shrink: make a project's photos and videos web-sized, in place.
+
+    ./shrink projects/my-project          shrink everything in the folder
+    ./shrink projects/my-project/clip.mov just one file
+    ./shrink -n projects/my-project       dry run: show what would change
+
+Photos (.jpg .jpeg .png .heic)
+  - Resized so the longer side is at most 2400 px (plenty for the page and
+    for click-to-enlarge), saved as quality-82 JPEG (PNGs stay PNG).
+  - Location and other camera metadata removed; rotation baked in.
+  - .heic (iPhone) becomes .jpg, since most browsers can't show HEIC.
+
+Videos (.mov .mp4 .m4v)
+  - Re-encoded to H.264 MP4 with the shorter side at most 720 px.
+  - iPhone HDR footage is converted to normal (SDR) color so it doesn't
+    look washed out in browsers.
+  - Location metadata removed. Sound is kept.
+  - .mov becomes .mp4.
+
+When a file's name changes (.heic -> .jpg, .mov -> .mp4), links to it in the
+Markdown/HTML files in the same folder are updated.
+
+Files that are already fine are left untouched, so running it again is safe.
+It also runs automatically when you commit (see .githooks/pre-commit).
+Originals are replaced: keep your full-quality copies elsewhere (e.g. Photos).
+
+Needs: macOS (sips, avconvert), ffmpeg (brew install ffmpeg), Pillow
+(python3 -m pip install pillow).
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+MAX_PHOTO_PX = 2400        # longer side of photos
+JPEG_QUALITY = 82
+PHOTO_SIZE_OK = 1_500_000  # bytes; a photo under this and under MAX_PHOTO_PX is left alone
+MAX_VIDEO_SHORT_SIDE = 720
+VIDEO_CRF = 26             # x264 quality: lower = better and bigger
+VIDEO_WARN_BYTES = 25_000_000
+
+PHOTO_EXTS = {".jpg", ".jpeg", ".png", ".heic", ".heif"}
+VIDEO_EXTS = {".mov", ".mp4", ".m4v"}
+TEXT_EXTS = {".md", ".markdown", ".html"}
+HDR_TRANSFERS = {"arib-std-b67", "smpte2084"}  # HLG, PQ
+
+CHANGED = []  # every file written or removed (for --changed-list)
+
+
+def note(*paths):
+    CHANGED.extend(os.path.realpath(p) for p in paths)
+
+
+# ---------------------------------------------------------------- helpers
+
+def human(n):
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1000 or unit == "GB":
+            return f"{n:.0f} {unit}" if unit in ("B", "KB") else f"{n:.1f} {unit}"
+        n /= 1000
+
+
+def run(cmd):
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"{cmd[0]} failed:\n{result.stderr.strip()[-800:]}")
+    return result.stdout
+
+
+def need(tool, hint):
+    if shutil.which(tool) is None:
+        sys.exit(f"shrink: '{tool}' not found. {hint}")
+
+
+def tmp_path(directory, suffix):
+    fd, path = tempfile.mkstemp(prefix=".shrink-", suffix=suffix, dir=directory)
+    os.close(fd)
+    return path
+
+
+REPO = os.path.dirname(os.path.realpath(__file__))
+
+
+def name_pattern(name):
+    """A file name as a whole word: 'a.mov' matches in 'x/a.mov' but not 'aa.mov' or 'a.mov.bak'."""
+    return re.compile(r"(?<![\w.%-])" + re.escape(name) + r"(?![\w.-])")
+
+
+def replace_name(text, old, new):
+    for o, n in ((old, new), (old.replace(" ", "%20"), new.replace(" ", "%20"))):
+        text = name_pattern(o).sub(lambda _m, n=n: n, text)
+    return text
+
+
+def project_folder(folder):
+    """The folder holding the page (index.md) that this media belongs to."""
+    d = os.path.realpath(folder)
+    while True:
+        if any(os.path.isfile(os.path.join(d, f)) for f in ("index.md", "index.markdown", "index.html")):
+            return d
+        parent = os.path.dirname(d)
+        if parent == d or d == REPO:
+            return os.path.realpath(folder)
+        d = parent
+
+
+def update_links(folder, old_name, new_name):
+    """Point links at a renamed file: in the page's Markdown/HTML files (from the
+    media's folder up to the page's folder), and in its card's image in _data/work.yml."""
+    changed = []
+    page_dir = project_folder(folder)
+    d = os.path.realpath(folder)
+    while True:
+        for entry in sorted(os.listdir(d)):
+            path = os.path.join(d, entry)
+            if os.path.splitext(entry)[1].lower() in TEXT_EXTS and os.path.isfile(path):
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                new_text = replace_name(text, old_name, new_name)
+                if new_text != text:
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write(new_text)
+                    note(path)
+                    changed.append(os.path.relpath(path, page_dir))
+        if d == page_dir or os.path.dirname(d) == d:
+            break
+        d = os.path.dirname(d)
+
+    if update_card_image(page_dir, folder, old_name, new_name):
+        changed.append("_data/work.yml")
+    return changed
+
+
+def update_card_image(page_dir, folder, old_name, new_name):
+    """In _data/work.yml, update the image of the card that links to this page."""
+    data = os.path.join(REPO, "_data", "work.yml")
+    if not os.path.isfile(data) or not page_dir.startswith(REPO + os.sep):
+        return False
+    page_url = "/" + os.path.relpath(page_dir, REPO).replace(os.sep, "/") + "/"
+    rel_dir = os.path.relpath(os.path.realpath(folder), page_dir).replace(os.sep, "/")
+    rel_old = old_name if rel_dir == "." else f"{rel_dir}/{old_name}"
+    rel_new = new_name if rel_dir == "." else f"{rel_dir}/{new_name}"
+
+    with open(data, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    # Cards are list items ("  - title: ..."); find the one whose link is this page.
+    starts = [i for i, l in enumerate(lines) if re.match(r"\s*-\s", l)] + [len(lines)]
+    changed = False
+    for a, b in zip(starts, starts[1:]):
+        block = lines[a:b]
+        link = next((m.group(1) for l in block
+                     for m in [re.match(r"\s*-?\s*link:\s*[\"']?([^\"'\s#]+)", l)] if m), None)
+        if link is None or link.rstrip("/") + "/" != page_url:
+            continue
+        for i in range(a, b):
+            if re.match(r"\s*-?\s*image:", lines[i]):
+                new_line = replace_name(lines[i], page_url + rel_old, page_url + rel_new)
+                if page_url + rel_new not in new_line:  # a relative path like "hero.heic"
+                    new_line = re.sub(r"(image:\s*[\"']?)" + re.escape(rel_old) + r"(?=[\"']?\s*(#|$))",
+                                      lambda m: m.group(1) + rel_new, new_line)
+                if new_line != lines[i]:
+                    lines[i] = new_line
+                    changed = True
+    if changed:
+        with open(data, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+        note(data)
+    return changed
+
+
+# ---------------------------------------------------------------- photos
+
+def shrink_photo(path, dry_run):
+    from PIL import Image, ImageOps
+
+    folder, name = os.path.split(path)
+    base, ext = os.path.splitext(name)
+    ext = ext.lower()
+    is_heic = ext in (".heic", ".heif")
+    out_ext = ".png" if ext == ".png" else ".jpg"
+    out_name = base + ".jpg" if is_heic else name  # only HEIC changes name
+    out_path = os.path.join(folder, out_name)
+    before = os.path.getsize(path)
+
+    if out_name != name and os.path.exists(out_path):
+        return f"skipped: {out_name} already exists (rename one of them)"
+
+    source = path
+    converted = None
+    tmp = None
+    try:
+        if is_heic:  # Pillow can't read HEIC; macOS can
+            converted = tmp_path(folder, ".jpg")
+            run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "100", path, "--out", converted])
+            source = converted
+
+        with Image.open(source) as img:
+            has_meta = bool(img.getexif()) or "exif" in img.info or any(
+                k in img.info for k in ("XML:com.adobe.xmp", "xmp"))
+            longest = max(img.size)
+            too_big = longest > MAX_PHOTO_PX
+            if not (is_heic or too_big or has_meta or before > PHOTO_SIZE_OK):
+                return None  # already fine
+
+            reasons = []
+            if too_big:
+                reasons.append(f"{longest}px → {MAX_PHOTO_PX}px")
+            if has_meta:
+                reasons.append("location/camera data removed")
+            if is_heic:
+                reasons.append(f"→ {out_name}")
+            size_only = not (is_heic or too_big or has_meta)
+            if size_only:
+                reasons.append("recompressed")
+
+            # Even a dry run does the work (in a temp file it then deletes), so
+            # its verdict always matches a real run.
+            icc = img.info.get("icc_profile")  # keep colors right (iPhone photos are Display P3)
+            img = ImageOps.exif_transpose(img)  # bake in rotation before dropping metadata
+            if too_big:
+                img.thumbnail((MAX_PHOTO_PX, MAX_PHOTO_PX), Image.LANCZOS)
+
+            tmp = tmp_path(folder, out_ext)
+            if out_ext == ".png":
+                img.save(tmp, "PNG", optimize=True, icc_profile=icc)
+            else:
+                if img.mode not in ("RGB", "L"):
+                    img = img.convert("RGB")
+                img.save(tmp, "JPEG", quality=JPEG_QUALITY, optimize=True, progressive=True,
+                         icc_profile=icc)
+
+        after = os.path.getsize(tmp)
+        # Only re-encoding for size? Keep it only if it's clearly smaller.
+        if size_only and after > before * 0.9:
+            return None
+        if dry_run:
+            return ("would shrink", before, after, reasons)
+        os.replace(tmp, out_path)
+        tmp = None
+        note(out_path)
+        if out_path != path:
+            os.remove(path)
+            note(path)
+            links = update_links(folder, name, out_name)
+            if links:
+                reasons.append("link updated in " + ", ".join(links))
+        return ("shrunk", before, after, reasons)
+    finally:
+        for p in (converted, tmp):
+            if p and os.path.exists(p):
+                os.remove(p)
+
+
+# ---------------------------------------------------------------- videos
+
+def probe(path):
+    out = run(["ffprobe", "-v", "error", "-print_format", "json",
+               "-show_streams", "-show_format", path])
+    info = json.loads(out)
+    video = next((s for s in info["streams"] if s.get("codec_type") == "video"), None)
+    tags = {k.lower(): v for k, v in info.get("format", {}).get("tags", {}).items()}
+    has_location = any("location" in k for k in tags)
+    return video, has_location
+
+
+def shrink_video(path, dry_run):
+    folder, name = os.path.split(path)
+    base, ext = os.path.splitext(name)
+    out_name = base + ".mp4"
+    out_path = os.path.join(folder, out_name)
+    before = os.path.getsize(path)
+
+    video, has_location = probe(path)
+    if video is None:
+        return "skipped: no video stream"
+    w, h = int(video.get("width", 0)), int(video.get("height", 0))
+    short = min(w, h)
+    hdr = video.get("color_transfer") in HDR_TRANSFERS or (
+        video.get("color_primaries") == "bt2020" and "10" in video.get("pix_fmt", ""))
+    reasons = []
+    if ext.lower() != ".mp4":
+        reasons.append(f"→ {out_name}")
+    if video.get("codec_name") != "h264" or video.get("pix_fmt") != "yuv420p":
+        reasons.append("H.264")
+    if short > MAX_VIDEO_SHORT_SIDE:
+        reasons.append(f"{short}p → {MAX_VIDEO_SHORT_SIDE}p")
+    if hdr:
+        reasons.append("HDR → normal color")
+    if has_location:
+        reasons.append("location removed")
+
+    if not reasons:
+        if before > VIDEO_WARN_BYTES:
+            return f"left as is ({human(before)}); if it's long, consider YouTube instead"
+        return None
+    if out_name != name and os.path.exists(out_path):
+        return f"skipped: {out_name} already exists (rename one of them)"
+    if dry_run:
+        return ("would shrink", before, None, reasons)
+
+    source = path
+    sdr = None
+    tmp = tmp_path(folder, ".mp4")
+    try:
+        if hdr:  # Apple's converter tone-maps HDR to SDR properly; ffmpeg here can't
+            sdr = tmp_path(folder, ".mov")
+            run(["avconvert", "--preset", "Preset1920x1080", "--source", path,
+                 "--output", sdr, "--replace"])
+            source = sdr
+
+        if reasons == ["location removed"]:  # nothing else wrong: copy, no quality loss
+            run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", source,
+                 "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy",
+                 "-map_metadata", "-1", "-map_chapters", "-1", "-movflags", "+faststart", tmp])
+            after = os.path.getsize(tmp)
+            os.replace(tmp, out_path)
+            note(out_path)
+            return ("cleaned", before, after, reasons)
+
+        m = MAX_VIDEO_SHORT_SIDE
+        scale = (f"scale=w='if(gt(iw,ih),-2,trunc(min({m},iw)/2)*2)'"
+                 f":h='if(gt(iw,ih),trunc(min({m},ih)/2)*2,-2)'")
+        run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", source,
+             "-map", "0:v:0", "-map", "0:a:0?", "-vf", scale,
+             "-c:v", "libx264", "-preset", "slow", "-crf", str(VIDEO_CRF),
+             "-profile:v", "high", "-pix_fmt", "yuv420p",
+             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+             "-c:a", "aac", "-b:a", "128k",
+             "-map_metadata", "-1", "-map_chapters", "-1",
+             "-movflags", "+faststart", tmp])
+        after = os.path.getsize(tmp)
+        os.replace(tmp, out_path)
+        note(out_path)
+        if out_path != path:
+            os.remove(path)
+            note(path)
+            links = update_links(folder, name, out_name)
+            if links:
+                reasons.append("link updated in " + ", ".join(links))
+        if after > VIDEO_WARN_BYTES:
+            reasons.append("still big: if it's long, consider YouTube")
+        return ("shrunk", before, after, reasons)
+    finally:
+        for p in (tmp, sdr):
+            if p and os.path.exists(p):
+                os.remove(p)
+
+
+# ---------------------------------------------------------------- main
+
+def media_files(paths):
+    for p in paths:
+        if os.path.isdir(p):
+            for root, dirs, files in os.walk(p):
+                dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+                for f in sorted(files):
+                    if not f.startswith("."):
+                        yield os.path.join(root, f)
+        elif os.path.isfile(p):
+            yield p
+        else:
+            print(f"shrink: no such file or folder: {p}", file=sys.stderr)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Make a project's photos and videos web-sized, in place.")
+    parser.add_argument("paths", nargs="+", help="project folder(s) or file(s)")
+    parser.add_argument("-n", "--dry-run", action="store_true",
+                        help="show what would change without changing anything")
+    parser.add_argument("--check", action="store_true",
+                        help="list files that still need shrinking and exit 1 if any "
+                             "(changes nothing; used by the commit check)")
+    parser.add_argument("--changed-list", metavar="FILE",
+                        help="write every file changed or removed to FILE, one per line "
+                             "(used by the commit check to re-add them)")
+    args = parser.parse_args()
+    dry_run = args.dry_run or args.check
+
+    need("sips", "This script needs macOS.")
+    need("ffmpeg", "Install it with: brew install ffmpeg")
+    need("ffprobe", "Install it with: brew install ffmpeg")
+    need("avconvert", "This script needs macOS.")
+    try:
+        import PIL  # noqa: F401
+    except ImportError:
+        sys.exit("shrink: Pillow not found. Install it with: python3 -m pip install pillow")
+
+    saved = 0
+    fine = 0
+    problems = 0
+    for path in media_files(args.paths):
+        ext = os.path.splitext(path)[1].lower()
+        if ext in PHOTO_EXTS:
+            handler = shrink_photo
+        elif ext in VIDEO_EXTS:
+            handler = shrink_video
+        else:
+            continue
+        try:
+            result = handler(path, dry_run)
+        except Exception as e:  # keep going with the other files
+            print(f"  {path}\n      error: {e}")
+            problems += 1
+            continue
+        if result is None:
+            fine += 1
+        elif isinstance(result, str):
+            print(f"  {path}\n      {result}")
+            if "already exists" in result:  # e.g. a .heic next to its .jpg
+                problems += 1
+        else:
+            problems += 1
+            verb, before, after, reasons = result
+            sizes = human(before) if after is None else f"{human(before)} → {human(after)}"
+            print(f"  {path}\n      {verb}: {sizes}" + (f"  ({', '.join(reasons)})" if reasons else ""))
+            if after is not None:
+                saved += before - after
+
+    if args.changed_list:
+        with open(args.changed_list, "w", encoding="utf-8") as f:
+            f.write("".join(p + "\n" for p in dict.fromkeys(CHANGED)))
+    if args.check:
+        sys.exit(1 if problems else 0)
+    if fine:
+        print(f"  {fine} file(s) already fine, left alone.")
+    if saved > 0:
+        print(f"{'Would save' if dry_run else 'Saved'} {human(saved)}.")
+    if dry_run:
+        print("Dry run: nothing was changed.")
+
+
+if __name__ == "__main__":
+    main()

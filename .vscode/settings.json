@@ -1,0 +1,14 @@
+{
+  // Writing project pages: pasting or dragging an image/video into a
+  // Markdown file copies it into that page's folder and inserts the tag.
+  "markdown.editor.filePaste.copyIntoWorkspace": "mediaFiles",
+  "markdown.editor.drop.copyIntoWorkspace": "mediaFiles",
+  "markdown.copyFiles.destination": {
+    "**/*.md": "${documentDirName}/"
+  },
+  "markdown.copyFiles.overwriteBehavior": "nameIncrementally",
+  "markdown.editor.filePaste.videoSnippet": "<video src=\"${src}\" controls></video>",
+
+  // VS Code's own Markdown preview renders $math$ too.
+  "markdown.math.enabled": true
+}

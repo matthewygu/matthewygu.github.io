@@ -46,3 +46,14 @@ kramdown:
     css_class: 'highlight'
 
 url: "https://matthewygu.github.io"
+
+# Folders that only show on your local preview (localhost:4000), never on the
+# live site. projects/example is the reference page for writing projects;
+# local/ holds the local-preview favicon (with the amber dot).
+local_only:
+  - projects/example
+  - local
+
+# Tools in this folder that aren't part of the site.
+exclude:
+  - shrink

@@ -19,16 +19,41 @@ layout: default
 
   <div class="projects">
   {% for p in site.data.work.projects %}
+    {% comment %} Project folders: always link with the trailing slash, so the
+       page's own images (written as plain file names) load. {% endcomment %}
+    {% assign href = p.link %}
+    {% unless href contains "://" or href contains "." %}
+      {% assign last = href | slice: -1 %}
+      {% if last != "/" %}{% assign href = href | append: "/" %}{% endif %}
+    {% endunless %}
+    {% comment %} image: hero.jpg means the file in the project's folder {% endcomment %}
+    {% assign img = p.image %}
+    {% if img %}
+      {% assign first = img | slice: 0 %}
+      {% unless first == "/" or img contains "://" %}{% assign img = href | append: img %}{% endunless %}
+    {% endif %}
     <div class="card">
       <div class="card-thumb">
-        {% if p.image %}<img src="{{ p.image | relative_url }}" alt="" loading="lazy">{% endif %}
+        {% if img %}<img src="{{ img | relative_url }}" alt="" loading="lazy">{% endif %}
       </div>
       <div class="card-body">
-        <h3 class="card-title"><a href="{{ p.link | relative_url }}">{{ p.title }}</a></h3>
+        <h3 class="card-title"><a href="{{ href | relative_url }}">{{ p.title }}</a></h3>
         {% if p.summary %}<p>{{ p.summary }}</p>{% endif %}
       </div>
     </div>
   {% endfor %}
+  {% comment %} The example page's card: only on your local preview, like the page itself. {% endcomment %}
+  {% if jekyll.environment != "production" %}
+    <div class="card">
+      <div class="card-thumb">
+        <img src="{{ '/projects/example/sample-wide.jpg' | relative_url }}" alt="" loading="lazy">
+      </div>
+      <div class="card-body">
+        <h3 class="card-title"><a href="{{ '/projects/example/' | relative_url }}">Example page</a></h3>
+        <p>Everything a project page can do. Only on your local preview.</p>
+      </div>
+    </div>
+  {% endif %}
   </div>
 
   {% if site.data.work.research.size > 0 %}

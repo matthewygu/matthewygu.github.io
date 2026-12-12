@@ -16,33 +16,22 @@
 # ------------------------------------------------------------
 #    title:    Card heading (also used as the heading on the project page)
 #    summary:  One line under the title (also shown on the project page)
-#    link:     Where the card goes. For a project page in /projects,
-#              use /projects/<file-name>.html
-#    image:    (optional) Thumbnail, e.g. /images/my-project.jpg
+#    link:     Where the card goes. For a project page, use
+#              /projects/<folder-name>/   (or any outside URL)
+#    image:    (optional) Thumbnail. A plain file name like hero.jpg
+#              means "the file in that project's folder".
 #              Leave it out for a plain gray box.
 #
-#  To add a project page: copy projects/_template.md, rename it
-#  (e.g. projects/my-thing.md), then add a card below with
-#  link: /projects/my-thing.html
+#  To add a project page: copy the folder projects/_template/,
+#  rename the copy (e.g. projects/my-thing/), then add a card below
+#  with  link: /projects/my-thing/
 # ------------------------------------------------------------
 
 projects:
   - title: "[Project 1]"
     summary: "[One-line summary.]"
-    link: /projects/project-1.html
-    # image: /images/project-1.jpg
-
-  - title: "[Project 2]"
-    summary: "[One-line summary.]"
-    link: /projects/project-2.html
-
-  - title: "[Project 3]"
-    summary: "[One-line summary.]"
-    link: /projects/project-3.html
-
-  - title: "[Project 4]"
-    summary: "[One-line summary.]"
-    link: /projects/project-4.html
+    link: /projects/project-1/
+    # image: hero.jpg
 
 # ------------------------------------------------------------
 #  RESEARCH  (the list below the cards)
@@ -60,12 +49,4 @@ projects:
 # ------------------------------------------------------------
 
 research:
-  - title: "[Paper title]"
-    authors: "[Authors, with **Matthew Gu** in bold]"
-    venue: "[Venue or status, year]"
-    summary: "[One-line summary of the paper.]"
-
-  - title: "[Second paper title]"
-    authors: "[Authors]"
-    venue: "[Venue or status, year]"
-    summary: "[One-line summary of the paper.]"
+  # None yet. The Research section stays hidden until you add an entry here.

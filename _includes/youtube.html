@@ -1,0 +1,9 @@
+{%- comment -%}
+  A YouTube video. Paste the normal link from your browser or the Share button:
+    {% include youtube.html link="https://youtu.be/VIDEO_ID" caption="Optional caption." %}
+  Unlisted videos work too.
+{%- endcomment -%}
+{%- assign id = include.link | default: include.id | split: "v=" | last | split: "&" | first | split: "youtu.be/" | last | split: "shorts/" | last | split: "embed/" | last | split: "?" | first | strip -%}
+<figure class="video-embed"><div class="embed-frame"><iframe src="https://www.youtube-nocookie.com/embed/{{ id }}" title="{{ include.caption | default: 'YouTube video' | strip_html | escape }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+{%- if include.caption -%}<figcaption>{{ include.caption | markdownify | remove: "<p>" | remove: "</p>" | strip }}</figcaption>{%- endif -%}
+</figure>

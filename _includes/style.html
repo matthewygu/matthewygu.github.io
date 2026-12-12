@@ -155,7 +155,7 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.1), 0 10px 28px rgba(0,0,0,0.1);
   }
   .card:focus-within {
-    outline: 2px solid #0071e3;
+    outline: 2px solid var(--back-link);  /* keyboard focus: quiet gray, not blue */
     outline-offset: 3px;
   }
   .card-title a {
@@ -176,11 +176,15 @@
     aspect-ratio: 16 / 10;
     background: var(--thumb-background);
   }
-  .card-thumb img {
+  /* .main: outrank the theme's "images are 75% wide, centered" rule,
+     so the picture fills the whole box (cropped to fit, never stretched) */
+  .main .card-thumb img {
+    display: block;
     width: 100%;
     height: 100%;
+    margin: 0;
+    border-radius: 0;
     object-fit: cover;
-    display: block;
   }
   .card-body { padding: 14px 16px 16px; }
   .card-body h3 {
@@ -384,6 +388,252 @@
     font-size: 1.15rem;
     color: var(--back-link);
     margin: 0;
+  }
+
+  /* ---------- Write-ups: images, video, captions, math ---------- */
+  .page figure { margin: 1.75rem 0; }
+  .page figure img,
+  .page video {
+    display: block;
+    max-width: 100%;
+    margin: 0;            /* the theme centers images; keep them on the text's left edge */
+    border-radius: 12px;
+  }
+  /* Full column width unless a size is given, e.g. ![](x.png){: width="200"} */
+  .page figure img:not([width]):not([height]):not([style]),
+  .page video:not([width]):not([height]):not([style]) { width: 100%; }
+  .page figure img:not([height]),
+  .page video:not([height]) { height: auto; }
+  .page video { background: var(--thumb-background); }
+  /* Small pixel art / icons scaled up stay crisp instead of blurry: {: .pixel} */
+  .page img.pixel { image-rendering: pixelated; }
+  .page > video { margin: 1.75rem 0; } /* a video with no caption */
+  .page figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--back-link);
+  }
+  .page .media-row-items {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 2), 1fr);
+    gap: 0.75rem;
+    align-items: start;
+  }
+  @media (max-width: 600px) {
+    .page .media-row-items { grid-template-columns: 1fr; }
+  }
+  .page .embed-frame {
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--thumb-background);
+  }
+  .page .embed-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  /* Inline code: a faint gray pill, matching the gray code blocks */
+  .page :not(pre) > code {
+    padding: 0.15em 0.4em;
+    border-radius: 6px;
+    font-size: 0.88em;
+    background: rgba(128, 128, 128, 0.14);
+    white-space: break-spaces;   /* long ones can wrap instead of overflowing */
+  }
+
+  /* Code blocks: long lines scroll inside the block instead of off the page */
+  .page div.highlighter-rouge { margin: 1.5rem 0; }
+  .page div.highlighter-rouge > div.highlight {
+    padding: 0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .page pre.highlight {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    white-space: pre;
+    word-break: normal;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+  /* Click-to-enlarge */
+  .page figure img.zoomable { cursor: zoom-in; }
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4vh 4vw;
+    background: rgba(0, 0, 0, 0.88);
+    cursor: zoom-out;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    outline: none;
+  }
+  .lightbox[hidden] { display: none; }
+  .lightbox.open { opacity: 1; }
+  .lightbox figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .main .lightbox img {   /* .main: outrank the theme's "images are 75% wide" rule */
+    width: auto;
+    height: auto;
+    margin: 0;
+    max-width: 92vw;
+    max-height: 86vh;
+    border-radius: 8px;
+    transform: scale(0.98);
+    transition: transform 0.2s ease;
+  }
+  .lightbox.open img { transform: none; }
+  .main .lightbox img.pixel { /* tiny pixel art: blow it up, keep it crisp */
+    width: 92vw;
+    height: 86vh;
+    object-fit: contain;
+    image-rendering: pixelated;
+    border-radius: 0;
+  }
+  .lightbox figcaption {
+    max-width: 60ch;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    text-align: center;
+    color: #d2d2d7;
+  }
+  html.lightbox-open { overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox, .lightbox img { transition: none; }
+  }
+
+  /* Table of contents: in the left margin, only where there's room for it.
+     Selectors start with .page .toc so they outrank the page-text link style. */
+  .toc { display: none; }
+  @media (min-width: 1240px) {
+    .page { position: relative; }
+    .toc {
+      display: block;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: calc(100% + 3rem);  /* a fixed gap from the text column */
+      width: max-content;        /* hug the labels... */
+      max-width: 200px;          /* ...and wrap long ones */
+    }
+    .toc-inner {
+      position: sticky;
+      top: 2.5rem;
+      max-height: calc(100vh - 5rem);
+      overflow-y: auto;
+    }
+    html { scroll-behavior: smooth; }
+    .page h2[id] { scroll-margin-top: 1.5rem; }
+  }
+  @media (min-width: 1240px) and (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+  .page .toc ul {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .page .toc li { margin: 0; font-size: inherit; }
+  /* The line behind the rings (placed by the script), and its filled part */
+  .page .toc .toc-track {
+    position: absolute;
+    left: 4px;
+    width: 2px;
+    border-radius: 1px;
+    background: rgba(128, 128, 128, 0.2);
+  }
+  .page .toc .toc-fill {
+    display: block;
+    width: 100%;
+    height: 0;
+    border-radius: 1px;
+    background: var(--back-link);
+  }
+  .page .toc a {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.4rem 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--back-link) !important;
+    text-decoration: none !important;
+    transition: color 0.2s ease;
+  }
+  .page .toc a:hover,
+  .page .toc a:focus-visible,
+  .page .toc a[aria-current] {  /* the section being read */
+    color: var(--back-link-hover) !important;
+  }
+  /* A ring per section, centered on the first line of its label */
+  .page .toc .toc-dot {
+    position: relative;   /* sits above the line */
+    flex: none;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    margin-top: calc((1.4em - 10px) / 2);
+    border-radius: 50%;
+    border: 1.5px solid rgba(128, 128, 128, 0.45);
+    background: var(--body-background, #fff);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+  .page .toc a:hover .toc-dot { border-color: var(--back-link); }
+  .page .toc li.reached .toc-dot {
+    background: var(--back-link);
+    border-color: var(--back-link);
+  }
+
+  /* Previous / next project, at the bottom of a project page */
+  .project-pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+  }
+  .project-pager .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-width: 48%;
+    text-decoration: none !important;
+    color: var(--body-color, #212121) !important;
+  }
+  .project-pager .pager-link.next { text-align: right; align-items: flex-end; }
+  .project-pager .pager-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+    color: var(--back-link);
+  }
+  .project-pager .pager-label svg { transition: transform 0.2s ease; }
+  .project-pager .prev:hover .pager-label svg { transform: translateX(-2px); }
+  .project-pager .next:hover .pager-label svg { transform: translateX(2px); }
+  .project-pager .pager-title { font-weight: 600; font-size: 1.05rem; }
+  .project-pager .pager-link:hover .pager-label { color: var(--back-link-hover); }
+
+  .page .katex { font-size: 1.08em; }
+  .page .katex-display {
+    margin: 1.25rem 0;
+    overflow-x: auto;   /* long equations scroll on phones instead of overflowing */
+    overflow-y: hidden;
   }
 </style>
 

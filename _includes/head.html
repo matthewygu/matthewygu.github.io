@@ -33,14 +33,47 @@
       })();
     </script>
     <link rel="stylesheet" href="{{ site.baseurl }}/assets/camino-ghpages.css"/>
-    <link rel="stylesheet" href="{{ site.baseurl }}/assets/dracula.css"/>
+    <link rel="stylesheet" href="{{ site.baseurl }}/assets/code.css"/>
     <link href="https://fonts.googleapis.com/css?family=Crimson+Text" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    {% comment %} On your local preview the icon gets an amber dot (files in local/, never published). {% endcomment %}
+    {% if jekyll.environment != "production" %}{% assign icon_dir = "/local" %}{% else %}{% assign icon_dir = "" %}{% endif %}
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ icon_dir }}/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="{{ icon_dir }}/favicon.png">
+    <link rel="apple-touch-icon" href="{{ icon_dir }}/apple-touch-icon.png">
 
     <meta name="theme-color" content="{{ site.camino.theme.navbar }}">
+
+    {% comment %} "Local preview" badge: only when running on your computer.
+       The live site is built by GitHub with JEKYLL_ENV=production, so it never shows. {% endcomment %}
+    {% if jekyll.environment != "production" %}
+    <style>
+      body::before {
+        content: "Local preview";
+        position: fixed;
+        top: 16px;
+        left: 20px;
+        z-index: 999;
+        padding: 5px 12px 5px 24px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 1.4;
+        color: #1d1d1f;
+        background: #ffb340 radial-gradient(circle at 13px 50%, #1d1d1f 3px, transparent 3.5px);
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+        pointer-events: none;   /* never blocks a click */
+      }
+    </style>
+    {% endif %}
+
+    {% comment %} Math: only on pages that contain some (set by _plugins/authoring.rb). {% endcomment %}
+    {% if page.math %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
+      onload="renderMathInElement(document.body, { delimiters: [ { left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false } ], throwOnError: false });"></script>
+    {% endif %}
 </head>
