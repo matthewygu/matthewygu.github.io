@@ -21,6 +21,5 @@ Hi! I'm a CS + IE student at Northeastern fascinated by robotics and autonomous 
 - LinkedIn: [linkedin.com/in/iammg](https://www.linkedin.com/in/iammg/)
 - GitHub: [github.com/matthewygu](https://github.com/matthewygu)
 - Coursework: [ML & robotics, math & optimization, CS](/coursework.html)
-- CV: [PDF](/files/cv.pdf)
 
 </div>
