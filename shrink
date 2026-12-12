@@ -287,7 +287,8 @@ def shrink_video(path, dry_run):
     reasons = []
     if ext.lower() != ".mp4":
         reasons.append(f"→ {out_name}")
-    if video.get("codec_name") != "h264" or video.get("pix_fmt") != "yuv420p":
+    # yuvj420p is the same 8-bit 4:2:0 video in full color range; browsers play it fine
+    if video.get("codec_name") != "h264" or video.get("pix_fmt") not in ("yuv420p", "yuvj420p"):
         reasons.append("H.264")
     if short > MAX_VIDEO_SHORT_SIDE:
         reasons.append(f"{short}p → {MAX_VIDEO_SHORT_SIDE}p")

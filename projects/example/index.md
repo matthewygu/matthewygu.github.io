@@ -51,3 +51,11 @@ def lqr_cost(x, u, Q, R):
 ## What I learned
 
 > Block quotes work for a key takeaway.
+
+{% appendix Full model · Code · Report %}
+![The full model, too detailed to read at column width](sample-wide.jpg)
+*Click the image to see it full size.*
+
+- [Code on GitHub](https://github.com/matthewygu)
+- [Report (PDF)](#)
+{% endappendix %}

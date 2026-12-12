@@ -28,10 +28,10 @@
 # ------------------------------------------------------------
 
 projects:
-  - title: "[Project 1]"
-    summary: "[One-line summary.]"
-    link: /projects/project-1/
-    # image: hero.jpg
+  - title: "Ball interception with a 3-link arm"
+    summary: "PI control tracks a rolling ball that changes direction at random"
+    link: /projects/ball-interception/
+    image: thumbnail.png
 
 # ------------------------------------------------------------
 #  RESEARCH  (the list below the cards)

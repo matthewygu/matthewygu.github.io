@@ -177,6 +177,8 @@ layout: default
     if (img.complete) { mark(img); } else { img.addEventListener("load", function () { mark(img); }); }
   });
   window.addEventListener("resize", function () { images.forEach(mark); });
+  // Images inside the appendix have no size until it opens.
+  document.addEventListener("toggle", function () { images.forEach(mark); }, true);
 
   function open(img) {
     clearTimeout(hideTimer); // reopening right after closing: cancel the pending hide
