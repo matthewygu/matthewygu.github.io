@@ -13,7 +13,7 @@ The goal is for a 3-link manipulator to intercept a ball rolling on a flat track
 This was a solo bonus project for ME 3460 Robot Dynamics and Control; I built the solution entirely myself, such as the model, controller, and gains.
 
 ## Results
-RMS error over a 30 s run, first second excluded (start-up):
+RMS error over a 30 s run (first second excluded):
 
 | Random Seed | Position RMS Error (cm) | Speed RMS Error (cm/s) |
 |:---:|:---:|:---:|
@@ -28,7 +28,7 @@ RMS error over a 30 s run, first second excluded (start-up):
 - **4.8 cm/s** speed error, about 10% of the ball's 50 cm/s top speed
 
 ## Approach
-I modeled the 3-link arm, including its DC motors and 125:1 gearboxes, in Simscape, and generated the ball's random motion in MATLAB as a prescribed trajectory because it's easier to feed into my inverse kinematics function, and it's easier to control its random seed. At every timestep, inverse kinematics turns the ball's current position (with no preview) into reference joint angles that hold the glove pointing straight down. The IK has two solutions, so I fixed one branch; otherwise the reference could flip mid-run and command a sudden jump, and the other solution could put a link beneath the table. A PI controller on each joint turns the error between reference and actual angles into a motor voltage.
+I modeled the 3-link arm, including its DC motors and 125:1 gearboxes, in Simscape, and generated the ball's random motion in MATLAB. At every timestep, inverse kinematics turns the ball's current position (with no preview) into reference joint angles for the glove. However, the IK has two solutions, but I only chose one of them - the one where the links should always stay above the table. A PI controller is used at each joint to turn the error between reference and actual joint angles into a motor voltage.
 
 {% appendix Model & Code %}
 #### Model
