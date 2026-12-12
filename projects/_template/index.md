@@ -11,7 +11,8 @@
 #          image: hero.jpg          # optional, a file in this folder
 #     The page's heading and summary come from that card.
 #  3. Write below. Keep images and videos in this same folder.
-#  4. Preview at http://localhost:4000 (the page reloads as you save).
+#  4. Preview at cd ~/Downloads/05_Personal_Projects/"Portfolio Website"/matthewygu.github.io export PATH="/opt/homebrew/opt/ruby@3.3/bin:$PATH" bundle exec jekyll serve --livereload
+# http://localhost:4000 (the page reloads as you save).
 #
 #  The example page (localhost:4000/projects/example/) shows all of it rendered.
 # ================================================================
