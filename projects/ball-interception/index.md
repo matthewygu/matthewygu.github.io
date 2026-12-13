@@ -10,10 +10,10 @@ title: "Ball interception with a 3-link arm"
 
 The goal is for a 3-link manipulator to intercept a ball rolling on a flat track; interception means tracking both the ball's position and velocity. It becomes more difficult because the ball acceleration changes unpredictably up to ±2 m/s², and the controller only receives the ball's position one sample at a time with no preview.
 
-This was a solo bonus project for ME 3460 Robot Dynamics and Control; I built the solution entirely myself, such as the model, controller, and gains.
+This was a solo bonus project for ME 3460 Robot Dynamics and Control. I built the Simscape model (including the DC motors, gearboxes, and PI controllers), tuned the three PI controllers, and wrote all the MATLAB code except the multi-seed evaluation script. I used AI to write that script, to locate and understand bugs, and to help better understand results.
 
 ## Results
-RMS error over a 30 s run (first second excluded):
+RMS (root mean squared) error over a 30 s run (first second excluded):
 
 | Random Seed | Position RMS Error (cm) | Speed RMS Error (cm/s) |
 |:---:|:---:|:---:|
@@ -27,6 +27,18 @@ RMS error over a 30 s run (first second excluded):
 - **0.6 cm** position error, about 6% of the ball's 10 cm diameter
 - **4.8 cm/s** speed error, about 10% of the ball's 50 cm/s top speed
 
+#### Position Error over Time:
+
+![Position error](Position_error.png){: width="700"}
+
+The figure above shows the horizontal position error (end effector minus ball) over time across 5 random seeds. After an initial big gap - because the arm starts 0.3 m away from the ball - the error stays below 2 cm from t = 7.5 s onward, which is 20% of the ball's diameter.
+
+#### Velocity Error over Time:
+
+![Velocity error](Velocity_error.png){: width="700"}
+
+The velocity error is generally low (RMS 4.8 cm/s), but it has occasional spikes. The largest ones coincide with wall collisions, where the ball's velocity reverses instantly; smaller ones occur when the random acceleration switches.
+
 ## Approach
 I modeled the 3-link arm, including its DC motors and 125:1 gearboxes, in Simscape, and generated the ball's random motion in MATLAB. At every timestep, inverse kinematics turns the ball's current position (with no preview) into reference joint angles for the glove. However, the IK has two solutions, but I only chose one of them - the one where the links should always stay above the table. A PI controller is used at each joint to turn the error between reference and actual joint angles into a motor voltage.
 
@@ -39,11 +51,11 @@ I modeled the 3-link arm, including its DC motors and 125:1 gearboxes, in Simsca
 #### Code
 Main:
 ```matlab
-% AI Usage: only used to clarify concepts and understand the logic behind
-% bugs and direct to resources to resolve bugs. All code and the model were
-% made by myself.
+% AI Usage: used AI for help debugging and understanding the logic behind bugs, as well as writing the multi-seed evaluation and plotting script,
+% while the model, the ball dynamics, the rest of the matlab code, and the PI controller are mine.
 
-rng(1); % control for randomness
+if ~exist('seed', 'var'), seed = 1; end
+rng(seed); % control for randomness
 dt = 0.001; % time resolution
 sim_len = 30.0;
 t = 0:dt:sim_len; % seconds
@@ -135,21 +147,53 @@ end
 
 Evaluation:
 ```matlab
+% initialize
+nSeeds = 5;
+t_list = cell(nSeeds, 1);
+x_e_list = cell(nSeeds, 1);
+v_e_list = cell(nSeeds, 1);
+v_list = cell(nSeeds, 1);
+a_list = cell(nSeeds, 1);
+RMS_x_e = zeros(nSeeds, 1);
+RMS_v_e = zeros(nSeeds, 1);
+
 function rms = RMS(error_series)
     error_squared = error_series.^2;
     rms = sqrt(mean(error_squared));
 end
 
-% Exclude first second because it's volatile
-valid_time = out.x_e.Time >= 1;
+for k = 1:nSeeds
+    seed = k;
+    run("Ball_Interception_Code.m");
+    out = sim("Ball_Interception_Model.slx");
+    t = out.x_e.Time;
+    valid = t >= 1; % Exclude first second because it's volatile
 
-% x and v error
-fprintf("x RMS Error: %.4f cm\n", 100*RMS(out.x_e.Data(valid_time)));
-fprintf("v RMS Error: %.4f cm/s\n", 100*RMS(out.v_e.Data(valid_time)));
+    t_list{k} = t;
+    x_e_list{k} = out.x_e.Data;
+    v_e_list{k} = out.v_e.Data;
+    v_list{k} = out.v_list_ts.Data;
+    a_list{k} = out.a_list_ts.Data;
 
-% joint errors
-fprintf("Joint 1 RMS Error: %.4f rad\n", RMS(out.e_q1.Data(valid_time)));
-fprintf("Joint 2 RMS Error: %.4f rad\n", RMS(out.e_q2.Data(valid_time)));
-fprintf("Joint 3 RMS Error: %.4f rad\n", RMS(out.e_q3.Data(valid_time)));
+    RMS_x_e(k) = RMS(out.x_e.Data(valid));
+    RMS_v_e(k) = RMS(out.v_e.Data(valid));
+end
+
+figure_names = ["Position error (m)", "Velocity error (m/s)", "Ball velocity (m/s)", "Ball acceleration (m/s^2)"]; % same as the y-axis names
+data = {x_e_list, v_e_list, v_list, a_list};
+
+for fn = 1:numel(figure_names)
+    figure; hold on
+    for k = 1:nSeeds
+        plot(t_list{k}, data{fn}{k}, 'LineWidth', 1);
+    end
+    hold off
+    xlabel('Time (s)', 'FontSize', 14)
+    ylabel(figure_names(fn), 'FontSize', 14)
+    legend("Seed " + (1:nSeeds), 'FontSize', 14)
+
+    fname = strrep(strtrim(extractBefore(figure_names(fn), " (")), " ", "_");
+    exportgraphics(gcf, fname + ".png", 'Resolution', 300);
+end
 ```
 {% endappendix %}
