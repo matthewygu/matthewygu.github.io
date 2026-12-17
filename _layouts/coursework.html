@@ -48,15 +48,20 @@ layout: default
 <script>
 /* Current semester shows "In progress", future ones "Registered" (you can only
    register one term ahead); past semesters keep their date. Uses the visitor's
-   date, so the labels never go stale. */
+   date, so the labels never go stale.
+   A term counts as current from the day the previous one ends, so over winter
+   break the coming Spring already shows "In progress". Term end dates
+   ([month 0-11, day]; Fall ends after finals in mid-December): */
 (function () {
-  var months = { Spring: [0, 3], Summer: [4, 7], Fall: [8, 11] }; // Jan–Apr, May–Aug, Sep–Dec
+  var ends = { Spring: [4, 1], Summer: [8, 1], Fall: [11, 15] }; // May 1, Sep 1, Dec 15
+  var prev = { Spring: ["Fall", -1], Summer: ["Spring", 0], Fall: ["Summer", 0] };
+  function endOf(term, y) { return new Date(y, ends[term][0], ends[term][1]); }
   var now = new Date();
   document.querySelectorAll("[data-term]").forEach(function (el) {
     var m = /(Spring|Summer|Fall)\s+(\d{4})/.exec(el.getAttribute("data-term"));
     if (!m) { return; }
-    var y = +m[2], r = months[m[1]];
-    var start = new Date(y, r[0], 1), end = new Date(y, r[1] + 1, 1);
+    var term = m[1], y = +m[2];
+    var start = endOf(prev[term][0], y + prev[term][1]), end = endOf(term, y);
     var label = now < start ? "Registered" : now < end ? "In progress" : "";
     if (label) { el.firstChild.textContent = label; }
   });
