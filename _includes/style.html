@@ -531,6 +531,9 @@
   summary.course-row::-webkit-details-marker { display: none; }
   .course-name {
     font-weight: 500;
+    /* --course-fit (set by the page's script, 1 by default) gently shrinks
+       every course name together, so each stays on one line */
+    font-size: calc(1em * var(--course-fit, 1));
     transition: transform 0.2s ease;
   }
   /* Hover: the course name eases a few px right, semester + chevron darken */
@@ -562,6 +565,9 @@
   @media (max-width: 600px) {
     .course-row { flex-direction: column; gap: 0.15rem; }
   }
+  /* Set by the Coursework page when names can't fit beside their semesters */
+  html.courses-stacked .course-row { flex-direction: column; gap: 0.15rem; }
+  html.courses-stacked .appendix > .course-row { flex-direction: row; }
   /* "G" badge for graduate-level courses (rows + the legend under the title) */
   .level-badge {
     display: inline-flex;

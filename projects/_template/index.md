@@ -122,13 +122,22 @@ TABLE (columns split by |; colons in the second row align them: :--- left,
 
   *What the table shows. Lower is better.*
 
-VIDEO (an .mp4 file in this folder)
-  <video src="demo.mp4" controls></video>
+VIDEO (an .mp4 file in this folder): written like an image, and works like
+  one (caption, width, side by side, slides):
+  ![What it shows](demo.mp4)
   *Optional caption.*
-  Videos play by themselves, muted and looping, while they're on screen, and
-  pause when scrolled away (controls let the reader unmute). For a video
-  that should wait for a click, like one with narration:
-  <video class="manual" src="talk.mp4" controls></video>
+  It plays by itself, silently and on a loop, while it's on screen, like a
+  GIF, and pauses when scrolled away. Settings go on the style line:
+  ![Demo](demo.mp4)
+  {: width="60%" speed="2"}
+    autoplay="no"    waits for a click, with controls and sound (narration)
+    controls="yes"   show the play bar anyway
+    loop="no"        play once
+    muted="no"       with sound (only with autoplay="no": browsers don't
+                     allow sound to start on its own)
+    speed="2"        twice as fast (0.5: half speed)
+    start="3" end="8"  play only that stretch, in seconds
+    poster="frame.jpg" the picture shown before it plays
 
 SIDE BY SIDE: put the images on one line. They keep the same layout on
   every screen (smaller on a phone; tap one to enlarge it) and line up at
@@ -150,8 +159,10 @@ STYLE LINE: a line right under the images changes how they show:
                   full width). Combine: {: .stack width="60%"}
   No spaces around = in a style line: {: width = "60%"} is silently ignored.
 
-SHORT CLIPS SIDE BY SIDE (videos can't go on an image line):
-  {% include row.html images="a.mp4, b.mp4" caption="Optional caption." %}
+SHORT CLIPS SIDE BY SIDE: on one line, like images (settings on the style
+  line apply to each):
+  ![Before](a.mp4) ![After](b.mp4)
+  *Optional caption.*
 
 YOUTUBE (for longer videos; unlisted works)
   {% include youtube.html link="https://youtu.be/..." caption="Optional caption." %}
@@ -192,7 +203,7 @@ APPENDIX (optional: a collapsed row at the very end, for deep-dive material
 {% comment %} TEASER (no heading): one picture or 5-10 s of video that shows it
   working, before any text. Put the file in this folder and move a line like
   this below the comment:
-  <video src="demo.mp4" autoplay muted loop playsinline></video>
+  ![What it shows](demo.mp4)
 {% endcomment %}
 
 ## Overview

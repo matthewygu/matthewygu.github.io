@@ -17,6 +17,12 @@
 #            (combine them: {: .stack width="60%"})
 #            ![Plots](plots.pdf#pages) shows every page of a PDF as slides
 #            (#pages=2-4 for some of them).
+#   Videos   ![What it shows](demo.mp4) works like an image (caption, sizes,
+#            groups, slides). It plays silently on loop while on screen,
+#            like a GIF. Settings go on the style line or right after it:
+#              autoplay="no"  waits for a click (controls and sound on)
+#              controls="yes" loop="no" muted="no"
+#              speed="2"  start="3" end="8" (seconds)  poster="frame.jpg"
 #   Tables   An *italic line* after a table (with a blank line between)
 #            becomes the table's caption. {: width="60%"} on the line right
 #            under the table sets its width (centered); phones show it full.
@@ -51,6 +57,24 @@ module PageAuthoring
     module_function
 
     # Returns [new_text, found_math?]
+    # Style lines are forgiving: {:width = "50%"}, {: width="50%" } and
+    # {: width=“50%”} (curly quotes, as a Mac may type them) all mean
+    # {: width="50%"}. Written exactly, kramdown would drop them silently.
+    STYLE_LINE = /\A([ \t]*)\{:\s*([^{}]*?)\s*\}[ \t]*(\r?\n)?\z/
+    STYLE_AFTER_IMAGE = /(!\[[^\]]*\]\([^)]*\))\{:\s*([^{}]*?)\s*\}/
+
+    def tidy_attrs(attrs)
+      attrs.tr("“”", '""').tr("‘’", "''").gsub(/\s*=\s*/, "=")
+    end
+
+    def tidy_style(line)
+      if (m = line.match(STYLE_LINE))
+        "#{m[1]}{: #{tidy_attrs(m[2])}}#{m[3]}"
+      else
+        line.gsub(STYLE_AFTER_IMAGE) { "#{Regexp.last_match(1)}{: #{tidy_attrs(Regexp.last_match(2))}}" }
+      end
+    end
+
     def normalize(text)
       out = +""
       prose = +""
@@ -69,7 +93,7 @@ module PageAuthoring
           fence = m[1]
           out << line
         else
-          prose << line
+          prose << tidy_style(line)
         end
       end
 
@@ -169,11 +193,11 @@ module PageAuthoring
         attrs = m[1].to_s
         classes = attrs[/\sclass="([^"]*)"/, 1].to_s.split
         width = attrs[/\swidth="([^"]*)"/, 1]
-        items = m[2].scan(IMG)
+        items = m[2].scan(IMG).map { |i| with_video_settings(i, attrs) }
         caption = m[3]
         trailing = m[5]
         # A caption paragraph after a style line belongs to the group too.
-        if trailing && caption.nil? && (!classes.empty? || width)
+        if trailing && caption.nil? && !attrs.strip.empty?
           caption = trailing
           trailing = nil
         end
@@ -191,6 +215,15 @@ module PageAuthoring
         # {: width="50%"} right after it; a caption after a style line belongs
         # to the image too.
         img = sized(img.sub(/<img\b/, %(<img width="#{width}"))) if width && img !~ /\swidth="/
+        img = with_video_settings(img, attrs)
+        # Classes on the style line ({: .pixel}) belong on the image.
+        if (cls = attrs[/\sclass="([^"]*)"/, 1])
+          img = if img =~ /<img\b[^>]*\sclass="/
+                  img.sub(/(<img\b[^>]*\sclass=")/) { "#{Regexp.last_match(1)}#{cls} " }
+                else
+                  img.sub(/<img\b/, %(<img class="#{cls}"))
+                end
+        end
         if trailing && caption.nil? && !attrs.strip.empty?
           caption = trailing
           trailing = nil
@@ -206,7 +239,52 @@ module PageAuthoring
         trailing ? out + m[4].to_s + "<p><em>#{trailing}</em></p>" : out
       end
       html = html.gsub(VIDEO_CAPTION) { figure(Regexp.last_match(1), Regexp.last_match(2)) }
-      html.gsub(TABLE_CAPTION) { table_figure(Regexp.last_match(1), Regexp.last_match(2)) }
+      html = html.gsub(TABLE_CAPTION) { table_figure(Regexp.last_match(1), Regexp.last_match(2)) }
+      html.gsub(VIDEO_IMG) { video(Regexp.last_match(0)) }
+    end
+
+    # ---- Videos written like images ----------------------------------
+    VIDEO_IMG = %r{<img\b[^>]*?\ssrc="[^"]+?\.(?:mp4|webm|mov|m4v)(?:[?#][^"]*)?"[^>]*>}i
+    VIDEO_SETTINGS = %w[autoplay controls loop muted speed start end poster].freeze
+
+    # A style line's video settings (speed="2"...) go onto the video itself.
+    def with_video_settings(img, attrs)
+      return img unless img =~ VIDEO_IMG
+      attrs.to_s.scan(/\s([a-z-]+)="([^"]*)"/).each do |key, value|
+        next unless VIDEO_SETTINGS.include?(key) && img !~ /\s#{key}="/
+        img = img.sub(/<img\b/, %(<img #{key}="#{value}"))
+      end
+      img
+    end
+
+    def yes?(value)
+      %w[yes true on 1].include?(value.to_s.strip.downcase)
+    end
+
+    def no?(value)
+      %w[no false off 0].include?(value.to_s.strip.downcase)
+    end
+
+    # <img src="clip.mp4" ...> -> <video>. By default it plays silently on a
+    # loop while on screen, like a GIF; autoplay="no" waits for a click, with
+    # controls and sound. Speed, start and end are applied by the page script.
+    def video(img)
+      a = img.scan(/\s([a-zA-Z_:-]+)="([^"]*)"/).to_h
+      auto = !no?(a["autoplay"])
+      controls = a.key?("controls") ? yes?(a["controls"]) : !auto
+      loop = a.key?("loop") ? yes?(a["loop"]) : auto
+      muted = auto || (a.key?("muted") ? yes?(a["muted"]) : false)   # autoplay must be silent
+      classes = [a["class"], ("manual" unless auto)].compact.join(" ").strip
+      out = +%(<video src="#{a["src"]}" playsinline preload="metadata")
+      out << %( aria-label="#{a["alt"]}") unless a["alt"].to_s.empty?
+      out << %( class="#{classes}") unless classes.empty?
+      %w[width height style poster data-group].each { |k| out << %( #{k}="#{a[k]}") if a[k] }
+      out << " controls" if controls
+      out << " muted" if muted
+      out << " loop" if loop
+      out << ' data-loop="no"' unless loop
+      %w[speed start end].each { |k| out << %( data-#{k}="#{a[k].to_f}") if a[k] && a[k].to_f.positive? }
+      out << "></video>"
     end
 
     # A table with a caption, a size ({: width="60%"} on the line under it), or

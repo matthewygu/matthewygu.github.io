@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""
+share: bring improvements to the shared machinery in from the other site.
+
+    ./share                 what differs from the other site (changes nothing)
+    ./share from matthew    bring in Matthew's version of the shared files
+    ./share from nathan     bring in Nathan's version
+
+The shared files are listed in shared.txt: layouts, styles, plugins, the page
+template and the example pages. Nothing else is touched: your About page, Work
+cards, courses, projects, pictures and settings stay yours. In the template and
+examples, the other person's name and GitHub handle are swapped for yours.
+
+Nothing is committed: look over the changes (git diff), restart the server, and
+commit them yourself. To undo before committing:  git checkout -- <file>
+"""
+import os, re, subprocess, sys
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+os.chdir(ROOT)
+
+def git(*args, check=True, capture=True):
+    r = subprocess.run(["git", *args], capture_output=capture, text=True)
+    if check and r.returncode != 0:
+        sys.exit("git " + " ".join(args) + " failed:\n" + (r.stderr or "").strip())
+    return (r.stdout or "").strip()
+
+def read_manifest():
+    sites, paths = {}, []
+    for line in open("shared.txt"):
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        parts = line.split()
+        if parts[0] == "site" and len(parts) >= 4:
+            name, url, full = parts[1], parts[2], " ".join(parts[3:])
+            url = os.environ.get("SHARE_URL_" + name.upper(), url)   # for testing
+            handle = re.search(r"github\.com/([^/]+)/", parts[2])
+            first, last = full.split()[0], full.split()[-1]
+            sites[name] = {"url": url, "name": full, "handle": handle.group(1) if handle else None,
+                           "bib": f"{last}, {first}"}
+        else:
+            paths.append(line)
+    return sites, paths
+
+def me(sites):
+    origin = git("config", "--get", "remote.origin.url", check=False).lower()
+    for name, s in sites.items():
+        if s["handle"] and s["handle"].lower() in origin:
+            return name
+    author = ""
+    for line in open("_config.yml"):
+        if line.startswith("author:"):
+            author = line.split(":", 1)[1].strip().strip('"')
+    for name, s in sites.items():
+        if s["name"] == author:
+            return name
+    sys.exit("Couldn't tell which site this is: check the site lines in shared.txt.")
+
+def fetch(name, site):
+    remote = "share-" + name
+    if git("remote", "get-url", remote, check=False) != site["url"]:
+        git("remote", "remove", remote, check=False)
+        git("remote", "add", "--no-tags", remote, site["url"])
+    print(f"Fetching {site['name']}'s site...")
+    git("fetch", "--quiet", "--no-tags", remote)
+    git("remote", "set-head", remote, "--auto", check=False)
+    head = git("rev-parse", "--verify", "--quiet", f"refs/remotes/{remote}/HEAD", check=False)
+    if not head:
+        for b in ("main", "master"):
+            head = git("rev-parse", "--verify", "--quiet", f"refs/remotes/{remote}/{b}", check=False)
+            if head:
+                break
+    if not head:
+        sys.exit(f"Couldn't find the main branch of {site['url']}.")
+    return head
+
+def existing(ref, paths):
+    files = git("ls-tree", "-r", "--name-only", ref, "--", *paths).splitlines()
+    return [f for f in files if f]
+
+def named(f):
+    return f.startswith("projects/") and f.endswith((".md", ".html", ".yml"))
+
+def differing(ref, paths, theirs=None, mine=None):
+    """Shared files whose content differs (the examples compared with names swapped)."""
+    out = []
+    for f in existing(ref, paths):
+        their_id = git("rev-parse", f"{ref}:{f}")
+        my_id = git("rev-parse", "--verify", "--quiet", f"HEAD:{f}", check=False)
+        if their_id == my_id:
+            continue
+        if my_id and named(f) and theirs and mine:
+            if swap_names(git("show", f"{ref}:{f}"), theirs, mine) == git("show", f"HEAD:{f}"):
+                continue
+        out.append((f, "new" if not my_id else "changed"))
+    return out
+
+def swap_names(text, theirs, mine):
+    for a, b in ((theirs["name"], mine["name"]), (theirs["bib"], mine["bib"])):
+        text = text.replace(a, b)
+    if theirs["handle"] and mine["handle"]:
+        text = text.replace(theirs["handle"], mine["handle"])
+    return text
+
+def config_keys(text):
+    return {m.group(1) for m in re.finditer(r"^([A-Za-z_][\w-]*):", text, re.M)}
+
+def main():
+    sites, paths = read_manifest()
+    mine = me(sites)
+    args = sys.argv[1:]
+    if not args or args[0] == "status":
+        for name, site in sites.items():
+            if name == mine:
+                continue
+            ref = fetch(name, site)
+            diff = differing(ref, paths, site, sites[mine])
+            if not diff:
+                print(f"  The shared files match {site['name']}'s.")
+                continue
+            print(f"  Shared files that differ on {site['name']}'s site:")
+            for f, kind in diff:
+                print(f"    {f}" + ("  (new)" if kind == "new" else ""))
+            print(f"  Bring them in with:  ./share from {name}")
+        return
+    if len(args) != 2 or args[0] != "from" or args[1] not in sites or args[1] == mine:
+        others = ", ".join(n for n in sites if n != mine)
+        sys.exit(f"Usage: ./share  or  ./share from <{others}>")
+    name = args[1]
+    theirs, me_site = sites[name], sites[mine]
+
+    dirty = git("status", "--porcelain", "--", *paths)
+    if dirty:
+        sys.exit("You have uncommitted changes in shared files:\n" + dirty +
+                 "\nCommit them (or undo them) first, so nothing of yours is overwritten.")
+
+    ref = fetch(name, theirs)
+    diff = differing(ref, paths, theirs, me_site)
+    if not diff:
+        print(f"Nothing to bring in: the shared files already match {theirs['name']}'s.")
+        return
+    print(f"\nThese shared files differ on {theirs['name']}'s site:")
+    for f, kind in diff:
+        print(f"  {f}" + ("  (new)" if kind == "new" else ""))
+    recent = git("log", "--format=%ad  %s", "--date=short", "-8", ref, "--", *paths)
+    if recent:
+        print("\nTheir recent changes to shared files:")
+        for line in recent.splitlines():
+            print("  " + line)
+    if os.environ.get("SHARE_YES") != "1":
+        answer = input(f"\nBring in {theirs['name']}'s versions of these files? [y/N] ").strip().lower()
+        if answer not in ("y", "yes"):
+            print("Nothing changed.")
+            return
+
+    files = [f for f, _ in diff]
+    git("checkout", ref, "--", *files)
+    git("reset", "--quiet", "--", *files)          # leave them as ordinary, unstaged changes
+    swapped = 0
+    for f in files:
+        if not named(f):
+            continue
+        text = open(f).read()
+        new = swap_names(text, theirs, me_site)
+        if new != text:
+            open(f, "w").write(new)
+            swapped += 1
+    if os.path.exists("share"):
+        os.chmod("share", 0o755)
+    print(f"\nBrought in {len(files)} file(s)" + (f"; your name swapped in to {swapped}." if swapped else "."))
+
+    mine_cfg = config_keys(open("_config.yml").read())
+    their_cfg = config_keys(git("show", f"{ref}:_config.yml", check=False))
+    new_keys = sorted(their_cfg - mine_cfg)
+    if new_keys:
+        print("\nTheir _config.yml has settings yours doesn't (copy any you want):")
+        for k in new_keys:
+            print(f"  {k}:")
+
+    print("\nNext: look over the changes (git diff), restart the server, and commit.")
+    print("To undo a file before committing:  git checkout -- <file>")
+
+if __name__ == "__main__":
+    main()

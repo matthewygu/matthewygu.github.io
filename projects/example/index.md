@@ -29,7 +29,7 @@ links:
      new pages from projects/_template/. Local only: it shows at
      localhost:4000/projects/example/ and is never published. -->
 
-<video src="sample-clip.mp4" autoplay muted loop playsinline></video>
+![The project working](sample-clip.mp4)
 *The teaser goes first, before any text and with no heading: one picture, or 5–10 seconds of video, that shows the whole project working.*
 
 ## Overview
@@ -111,7 +111,7 @@ The default is the full column. Add a size right after the image: pixels or a pe
 
 ### Side by side
 
-Images on one line sit side by side at the same height, on phones too. One caption goes under the group. Two image lines with no blank line between them count as one line, so leave a blank line between separate figures.
+Images on one line sit side by side at the same height, on phones too; short videos can share the line. One caption goes under the group. Two image lines with no blank line between them count as one line, so leave a blank line between separate figures.
 
 ```markdown
 ![Before](before.jpg) ![After](after.jpg)
@@ -176,31 +176,102 @@ Columns are split by `|`. Colons in the second row align a column: `:---` left, 
 
 ### Videos
 
-Put an .mp4 in this folder. Videos play by themselves, muted and looping, while on screen, and pause when scrolled away; the controls let a reader unmute. Add `class="manual"` for a video that should wait for a click, like one with narration. An italic line under a video is its caption.
+Put an .mp4 in this folder and write it exactly like an image: it takes a caption, a size, a place on a line beside other images or clips, and slides. It plays by itself, silently and on a loop while it's on screen, like a GIF, and pauses when scrolled away. Settings go on the style line under it, or right after one video in a row to set just that one. The clips below count the seconds, so you can see each setting work.
 
 ```markdown
-<video src="demo.mp4" controls></video>
+![What it shows](demo.mp4)
 *Caption.*
 
-<video class="manual" src="talk.mp4" controls></video>
+![Before](a.mp4) ![After](b.mp4)
+*Two clips side by side.*
 ```
 
-<video src="sample-clip.mp4" controls></video>
-*Plays on its own.*
+![First run](sample-clip.mp4) ![Second run](sample-clip.mp4)
+*Two clips on one line, like images.*
 
-<video class="manual" src="sample-clip.mp4" controls></video>
-*`class="manual"`: waits for a click.*
+**Speed.** `speed="2"` plays twice as fast; `0.5`, half as fast:
 
-### Clips side by side
+![Normal speed](sample-timer.mp4) ![Twice as fast](sample-timer.mp4){: speed="2"}
+*Left: normal. Right: `speed="2"`, the same clip at twice the speed.*
 
-Videos can't go on an image line; use this include instead. The clips play silently on loop, like GIFs. They stay side by side on phones; add `stack="phone"` to stack them there.
-
-```liquid
-{% raw %}{% include row.html images="a.mp4, b.mp4" caption="Caption." %}
-{% include row.html images="a.mp4, b.mp4" stack="phone" %}{% endraw %}
+```markdown
+![Normal speed](timer.mp4) ![Twice as fast](timer.mp4){: speed="2"}
+*Caption.*
 ```
 
-{% include row.html images="sample-clip.mp4, sample-clip.mp4" caption="Two clips in a row." %}
+**A stretch of a clip.** `start` and `end`, in seconds, play only that part, looping within it, without editing the file:
+
+![Seconds two to four](sample-timer.mp4)
+{: start="2" end="4" width="60%"}
+*`start="2" end="4"`: only seconds 2 to 4, over and over.*
+
+```markdown
+![Seconds two to four](timer.mp4)
+{: start="2" end="4" width="60%"}
+*Caption.*
+```
+
+**Once.** `loop="no"` plays it through and stops on the last frame:
+
+![Played once](sample-timer.mp4)
+{: loop="no" width="60%"}
+*`loop="no"`: plays to 6 s, then stops.*
+
+```markdown
+![Played once](timer.mp4)
+{: loop="no" width="60%"}
+*Caption.*
+```
+
+**Click to play, with sound.** `autoplay="no"` waits for the reader and shows the play bar; sound is on (browsers never let sound start on its own, so videos that play by themselves are always silent). For narration or a talk:
+
+![A soft beep each second](sample-sound.mp4)
+{: autoplay="no" width="60%"}
+*`autoplay="no"`: press play to hear it. Add `muted="no"` only to say so explicitly; it's the default here.*
+
+```markdown
+![What it shows](talk.mp4)
+{: autoplay="no"}
+*Caption.*
+```
+
+**A poster.** `poster` is the picture shown before it plays, handy with `autoplay="no"`:
+
+![The clip, behind a poster](sample-timer.mp4)
+{: autoplay="no" poster="sample-poster.jpg" width="60%"}
+*`poster="sample-poster.jpg"`: shown until someone presses play.*
+
+```markdown
+![What it shows](demo.mp4)
+{: autoplay="no" poster="frame.jpg"}
+*Caption.*
+```
+
+**A play bar on a looping clip.** `controls="yes"` keeps the GIF-like playing but lets the reader pause, scrub, or go full screen:
+
+![Looping, with a play bar](sample-timer.mp4)
+{: controls="yes" width="60%"}
+*`controls="yes"`: still plays by itself, with the play bar showing.*
+
+```markdown
+![What it shows](demo.mp4)
+{: controls="yes"}
+*Caption.*
+```
+
+**Slides.** Videos and pictures can share a set of slides; the arrows move between them:
+
+![The timer](sample-timer.mp4) ![The flight](sample-clip.mp4) ![A still](sample-wide.jpg)
+{: .slides}
+*`{: .slides}` with two videos and a picture.*
+
+```markdown
+![The timer](timer.mp4) ![The flight](flight.mp4) ![A still](still.jpg)
+{: .slides}
+*Caption.*
+```
+
+Settings combine on one line, like `{: width="50%" speed="2" start="1" end="3"}`. With reduced motion turned on in the reader's settings, nothing plays by itself; every video shows a play bar instead.
 
 ### Show a failure
 

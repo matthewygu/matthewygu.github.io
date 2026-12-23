@@ -196,4 +196,55 @@ layout: default
     }
   });
 })();
+
+/* Course names stay on one line. If a name would wrap beside its semester,
+   all names shrink together, just enough for the longest to fit (never
+   below 88%, so the change stays subtle and the rows stay uniform). If even
+   that isn't enough, the semesters move under the names, as on a phone, and
+   names use the full width again. Only a name longer than the whole row
+   (on a phone) wraps, keeping its last word with its G badge. */
+(function () {
+  var root = document.documentElement;
+  var FLOOR = 0.88, SLACK = 8;            // px kept free, for the hover nudge
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".course-row"));
+  if (!rows.length) { return; }
+  function needed() {                     // the size at which every name fits
+    var need = 1;
+    rows.forEach(function (row) {
+      var name = row.querySelector(".course-name");
+      var when = row.querySelector(".course-when");
+      if (!name || row.offsetParent === null) { return; }
+      var cs = getComputedStyle(row);
+      var avail = row.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - SLACK;
+      if (cs.flexDirection !== "column" && when) {
+        avail -= when.getBoundingClientRect().width + parseFloat(cs.columnGap || cs.gap || 0);
+      }
+      name.style.whiteSpace = "nowrap";
+      var natural = name.scrollWidth;
+      name.style.whiteSpace = "";
+      if (natural > avail) { need = Math.min(need, avail / natural); }
+    });
+    return need;
+  }
+  function fit() {
+    root.classList.remove("courses-stacked");
+    root.style.setProperty("--course-fit", "1");
+    var need = needed();
+    if (need < FLOOR) {                   // beside the semester, it can't fit
+      root.classList.add("courses-stacked");
+      need = needed();
+      if (need < FLOOR) { need = 1; }     // longer than the row: let it wrap at full size
+    }
+    root.style.setProperty("--course-fit", String(need));
+  }
+  var queued = false;
+  function schedule() {
+    if (queued) { return; }
+    queued = true;
+    requestAnimationFrame(function () { queued = false; fit(); });
+  }
+  fit();
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(schedule); }
+  window.addEventListener("resize", schedule);
+})();
 </script>

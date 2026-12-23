@@ -228,7 +228,8 @@
     left: 50%;
     transform: translateX(-50%);
   }
-  .page figure.sized-img > img { width: 100% !important; max-width: 100% !important; }
+  .page figure.sized-img > img,
+  .page figure.sized-img > video { width: 100% !important; max-width: 100% !important; max-height: none !important; }
   @media (min-width: 601px) {
     .page figure.table.sized { overflow: visible; }   /* lets its caption reach the reading width */
   }
@@ -559,7 +560,13 @@
   // or for a video marked class="manual" (say, one with narration). If the
   // reader pauses one, it stays paused.
   document.addEventListener("DOMContentLoaded", function () {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // No motion on its own: give each video controls so it can still be played.
+      document.querySelectorAll(".page video:not(.manual)").forEach(function (v) {
+        v.removeAttribute("autoplay"); v.pause(); v.controls = true;
+      });
+      return;
+    }
     if (!("IntersectionObserver" in window)) { return; }
     var seen = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
@@ -576,7 +583,7 @@
     document.querySelectorAll(".page video:not(.manual)").forEach(function (v) {
       v.muted = true;
       v.setAttribute("muted", "");
-      v.loop = true;
+      v.loop = v.dataset.loop !== "no";
       v.playsInline = true;
       v.addEventListener("pause", function () {
         if (v.dataset.autoPausing) { delete v.dataset.autoPausing; }
@@ -584,6 +591,29 @@
       });
       v.addEventListener("play", function () { delete v.dataset.readerPaused; });
       seen.observe(v);
+    });
+  });
+
+  // Video settings from the style line: speed="2" plays faster (or slower,
+  // with 0.5), start="3" and end="8" play just that stretch (in seconds),
+  // looping within it if the video loops.
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".page video[data-speed], .page video[data-start], .page video[data-end]").forEach(function (v) {
+      var speed = parseFloat(v.dataset.speed) || 1;
+      var start = parseFloat(v.dataset.start) || 0;
+      var end = parseFloat(v.dataset.end) || 0;
+      function rate() { v.defaultPlaybackRate = speed; v.playbackRate = speed; }
+      function begin() { rate(); if (start && v.currentTime < start) { v.currentTime = start; } }
+      if (v.readyState >= 1) { begin(); } else { v.addEventListener("loadedmetadata", begin); }
+      v.addEventListener("play", rate);
+      v.addEventListener("timeupdate", function () {
+        if (v.seeking) { return; }
+        if (end && v.currentTime >= end) {
+          if (v.loop) { v.currentTime = start; } else { v.pause(); v.currentTime = end; }
+        } else if (start && v.currentTime < start - 0.1) {
+          v.currentTime = start;               // after looping back to 0
+        }
+      });
     });
   });
 

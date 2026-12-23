@@ -1,0 +1,35 @@
+# ============================================================
+#  SHARED FILES: what Nathan's and Matthew's sites have in common
+# ============================================================
+#  The two sites run on the same machinery: the layouts, styles, plugins,
+#  the page template and the example pages. Improve it on either site and
+#  the other can bring the change in with one command:
+#
+#      ./share              what's different on the other site (changes nothing)
+#      ./share from matthew  bring in Matthew's version of the shared files
+#      ./share from nathan   bring in Nathan's version
+#
+#  Only the paths listed below are ever touched. Your own content (About,
+#  Work cards, courses, projects, pictures, settings) is never shared.
+#  The examples and template have the other person's name swapped for yours.
+#
+#  The sites, as: site  <name>  <GitHub address>  <full name>
+site  nathan   https://github.com/nayugu/nayugu.github.io          Nathan Gu
+site  matthew  https://github.com/matthewygu/matthewygu.github.io  Matthew Gu
+#
+#  The shared paths (a folder means everything in it):
+_layouts/
+_includes/
+_plugins/
+assets/code.css
+.githooks/
+shrink
+share
+shared.txt
+projects/_template/
+projects/example/
+projects/example-2/
+projects/example-3/
+projects/example-paper/
+projects/example-paper-2/
+projects/example-paper-3/
