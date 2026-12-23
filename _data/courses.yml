@@ -14,6 +14,9 @@
 #    term:         Spring / Summer A / Summer B / Fall + year, e.g. Fall 2026
 #                  (whether it's shown, and its label, follow from the
 #                  settings in _data/coursework.yml)
+#  Each course can be linked to directly: /coursework.html#cs5330 (subject
+#  and number, lowercase, no space) opens on that course, expanded.
+#
 #    description:  catalog description, shown when the row is clicked.
 #                  Leave it empty ("") to make the row not clickable.
 # ------------------------------------------------------------

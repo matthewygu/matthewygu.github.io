@@ -11,7 +11,7 @@ image: /projects/ball-interception/thumbnail.png   # the picture when this page 
 
 The goal is for a 3-link manipulator to intercept a ball rolling on a flat track; interception means tracking both the ball's position and velocity. It becomes more difficult because the ball acceleration changes unpredictably up to ±2 m/s², and the controller only receives the ball's position one sample at a time with no preview.
 
-This was a solo bonus project for ME 3460 Robot Dynamics and Control. I built the Simscape model (including the DC motors, gearboxes, and PI controllers), tuned the three PI controllers, and wrote all the MATLAB code except the multi-seed evaluation script. I used AI to write that script, to locate and understand bugs, and to help better understand results.
+This was a solo bonus project for [ME 3460](/coursework.html#me3460). I built the Simscape model (including the DC motors, gearboxes, and PI controllers), tuned the three PI controllers, and wrote all the MATLAB code except the multi-seed evaluation script. I used AI to write that script, to locate and understand bugs, and to help better understand results.
 
 ## Results
 RMS (root mean squared) error over a 30 s run (first second excluded):

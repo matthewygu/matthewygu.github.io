@@ -36,5 +36,10 @@ repo; on a new computer, turn it on once with:
 
 ## Coursework
 
+To link to one course from any page, add `#` plus its subject and number,
+lowercase with no space: `[ME 3460](/coursework.html#me3460)`. The page opens
+on that course, expanded and highlighted. On your local preview, each open
+course has a "Copy link" button that copies its address.
+
 Running locally (`bundle exec jekyll serve`) the Coursework page also shows
 planned courses under a "Local preview" banner; the live site never does.

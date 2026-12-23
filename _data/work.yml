@@ -98,10 +98,10 @@ research:
 # ------------------------------------------------------------
 
 local_projects:
-  - title: "Example project: landing a drone on a moving cart"
+  - title: "Example project: every feature, and how to use it"
     short_title: "Example project"
     label: "Course project · CS 5330"
-    summary: "Every feature a project page has, laid out the standard way."
+    summary: "How to use every project-page feature, in the standard order."
     link: /projects/example/
     image: sample-wide.jpg
     image_position: top
@@ -122,8 +122,8 @@ local_research:
     authors: '**Matthew Gu**\*, A. Author\*, [B. Advisor](https://example.com)'   # \* shows a plain * (equal contribution)
     venue: "Example Conference 2027"
     note: "Oral"
-    role: "Led the project: built the method, ran every robot experiment, wrote the paper."
-    summary: "Robot hands learn where and how to grasp from ordinary videos of people."
+    role: "role: one line on your part. summary: the line below, also the link preview."
+    summary: "How to make a paper page: the header, the Research entry, and the citation."
     image: projects/example-paper/sample-wide.jpg
     image_position: center
     links:

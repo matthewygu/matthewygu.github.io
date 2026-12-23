@@ -156,6 +156,11 @@ SHORT CLIPS SIDE BY SIDE (videos can't go on an image line):
 YOUTUBE (for longer videos; unlisted works)
   {% include youtube.html link="https://youtu.be/..." caption="Optional caption." %}
 
+LINK TO A COURSE: /coursework.html# plus the subject and number, lowercase,
+  no space. It opens on that course, expanded and highlighted:
+  [ME 3460 Robot Dynamics and Control](/coursework.html#me3460)
+  (on your local preview, each open course has a Copy link button)
+
 LINKS (buttons under the title: code, report, video): set links: in the
   front matter at the top of this file. Link to the GitHub repo for code
   rather than pasting it here.
