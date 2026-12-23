@@ -1,6 +1,7 @@
 ---
 layout: project
 title: "Ball interception with a 3-link arm"
+image: /projects/ball-interception/thumbnail.png   # the picture when this page is shared
 ---
 
 <video src="demo.mp4" autoplay muted loop playsinline></video>

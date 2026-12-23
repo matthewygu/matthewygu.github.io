@@ -9,7 +9,7 @@ links:
     url: https://www.linkedin.com/in/iammg/
   - label: github.com/matthewygu
     url: https://github.com/matthewygu
-  - label: Coursework
+  - label: Relevant Coursework
     url: /coursework.html
     icon: book
 ---

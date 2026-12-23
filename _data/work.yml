@@ -20,6 +20,8 @@
 #              /projects/<folder-name>/   (or any outside URL)
 #    image:    (optional) Thumbnail. A plain file name like hero.jpg
 #              means "the file in that project's folder".
+#              A short .mp4 works too: it plays silently on loop, like a
+#              GIF (link previews then use the page's  image:  instead).
 #              Leave it out for a plain gray box. Every thumbnail is
 #              shown as the same wide 16:9 box, cropped to fit; a wide
 #              picture (about 1600 x 900) fits best.
@@ -44,7 +46,7 @@ projects:
   - title: "Ball interception with a 3-link arm"
     summary: "PI control tracks a rolling ball that changes direction at random"
     link: /projects/ball-interception/
-    image: thumbnail.png
+    image: demo.mp4
 
 # ------------------------------------------------------------
 #  RESEARCH  (the list below the cards)

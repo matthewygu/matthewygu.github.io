@@ -50,7 +50,14 @@ layout: default
     {% endif %}
     <div class="card">
       <div class="card-thumb">
-        {% if img %}<img src="{{ img | relative_url }}" alt="" loading="lazy"{% if p.image_position %} style="object-position: {{ p.image_position }}"{% endif %}>{% endif %}
+        {% if img %}
+          {% assign img_ext = img | split: "." | last | downcase %}
+          {% if img_ext == "mp4" or img_ext == "webm" or img_ext == "mov" or img_ext == "m4v" %}
+        <video src="{{ img | relative_url }}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"{% if p.image_position %} style="object-position: {{ p.image_position }}"{% endif %}></video>
+          {% else %}
+        <img src="{{ img | relative_url }}" alt="" loading="lazy"{% if p.image_position %} style="object-position: {{ p.image_position }}"{% endif %}>
+          {% endif %}
+        {% endif %}
       </div>
       <div class="card-body">
         {% if p.label %}<p class="card-label">{{ p.label }}</p>{% endif %}
@@ -110,9 +117,9 @@ layout: default
 </div>
 
 <script>
-  // Research pictures that are videos play only while on screen.
+  // Card and research pictures that are videos play only while on screen.
   (function () {
-    var vids = document.querySelectorAll(".pub-thumb video");
+    var vids = document.querySelectorAll(".pub-thumb video, .card-thumb video");
     if (!vids.length || !("IntersectionObserver" in window)) { return; }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {

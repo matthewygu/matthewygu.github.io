@@ -21,7 +21,9 @@
     {% for p in site.data.work.projects %}
       {% assign p_link = p.link | append: "/" | replace: "//", "/" %}
       {% if p_link == page.url %}
-        {% if p.image and og_img == nil %}
+        {% assign p_ext = p.image | split: "." | last | downcase %}
+        {% if p_ext == "mp4" or p_ext == "webm" or p_ext == "mov" or p_ext == "m4v" %}{% assign p_video = true %}{% else %}{% assign p_video = false %}{% endif %}
+        {% if p.image and og_img == nil and p_video == false %}
           {% assign first = p.image | slice: 0 %}
           {% if first == "/" or p.image contains "://" %}{% assign og_img = p.image %}{% else %}{% assign og_img = p_link | append: p.image %}{% endif %}
         {% endif %}

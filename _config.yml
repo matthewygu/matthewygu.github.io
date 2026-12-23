@@ -1,7 +1,7 @@
 title: Matthew Gu
 author: Matthew Gu
 description: "AI & Robotics | Computer Science & Industrial Engineering at Northeastern"
-show_tagline: true    # true shows the description under your name in the header
+show_tagline: false    # true shows the description under your name in the header
 og_image: /images/preview.png   # the picture when a page is shared (LinkedIn, iMessage...)
 citation_colors: earth   # citations (BibTeX) on paper pages: mono, earth, sky, melon or apple
 
