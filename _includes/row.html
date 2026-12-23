@@ -2,10 +2,10 @@
   Images (or short video clips) side by side, with an optional caption:
     {% include row.html images="before.jpg, after.jpg" caption="Before and after." %}
   Videos in a row play silently on loop, like a GIF.
-  On phones the row stacks into a column.
+  It stays side by side on phones too; add stack="phone" to stack it there.
 {%- endcomment -%}
 {%- assign items = include.images | split: "," -%}
-<figure class="media-row"><div class="media-row-items" style="--n: {{ items.size }}">
+<figure class="media-row{% if include.stack %} stack{% endif %}"><div class="media-row-items" style="--n: {{ items.size }}">
 {%- for item in items -%}
   {%- assign file = item | strip -%}
   {%- assign ext = file | split: "." | last | downcase -%}

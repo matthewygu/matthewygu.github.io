@@ -20,7 +20,20 @@
 #              /projects/<folder-name>/   (or any outside URL)
 #    image:    (optional) Thumbnail. A plain file name like hero.jpg
 #              means "the file in that project's folder".
-#              Leave it out for a plain gray box.
+#              Leave it out for a plain gray box. Every thumbnail is
+#              shown as the same wide 16:9 box, cropped to fit; a wide
+#              picture (about 1600 x 900) fits best.
+#    image_position: (optional) Which part of the picture to keep when
+#              it's cropped: top, bottom, left, right, or center
+#              (the default). E.g.  image_position: top
+#    label:    (optional) A quiet line at the bottom of the card saying
+#              what kind of work it is, e.g. "Course project · ME 3460". Titles
+#              stay lined up whether or not a card has one.
+#    short_title: (optional) A shorter name for the previous/next links
+#              between projects, e.g. "GraspPrior" for a long title. Without
+#              it, a long title is cut off with "…".
+#
+#  Papers don't get a card here: they go under RESEARCH below.
 #
 #  To add a project page: copy the folder projects/_template/,
 #  rename the copy (e.g. projects/my-thing/), then add a card below
@@ -37,16 +50,94 @@ projects:
 #  RESEARCH  (the list below the cards)
 # ------------------------------------------------------------
 #    title:    Paper title
-#    authors:  Author list. Put **two asterisks** around your name to bold it.
-#    venue:    Venue or status and year, e.g. "ICRA 2026" or "Under review, 2026"
-#    summary:  One line about the paper
-#    links:    (optional) Any number of label/url pairs, e.g.
+#    link:     (optional) Where the title and picture go: your own paper
+#              page, /projects/<folder-name>/, if you're the first author
+#              with a major contribution; otherwise the lab's page or the
+#              paper. Your own paper pages take their heading from this
+#              entry, and their previous/next go between research pages
+#              only (in the order written here).
+#    authors:  Author list. Put **two asterisks** around your name to bold
+#              it, and a * after names with equal contribution.
+#    venue:    Venue or status and year, e.g. "ICRA 2026" or "Under review"
+#    note:     (optional) An honor, shown in bold after the venue: "Oral"
+#    role:     (optional) One line on your part: what you did. On a paper
+#              with many authors, it's what readers most want to know.
+#    summary:  (optional) One line about the paper; also the text of the
+#              link preview when your paper page is shared.
+#    short_title: (optional) A shorter name for previous/next and phones
+#    image:    (optional) A small picture on the left: the paper's teaser
+#              figure works best. A path from the site's top folder, e.g.
+#              images/research/paper.jpg, or a short .mp4 loop. Shown as
+#              the same wide 16:9 box as project cards, cropped to fit.
+#    image_position: (optional) Which part to keep when it's cropped:
+#              top, bottom, left, right, or center (the default).
+#    links:    (optional) Any number of label/url pairs; each gets an icon
+#              from its address (paper, code, video...), e.g.
 #                links:
-#                  - label: PDF
+#                  - label: Paper
 #                    url: https://arxiv.org/abs/...
 #                  - label: Code
 #                    url: https://github.com/...
+#
+#  Before listing a paper that isn't public yet (under review), check with
+#  your PI; until it's on arXiv, list it with no links, or leave it off.
 # ------------------------------------------------------------
 
 research:
   # None yet. The Research section stays hidden until you add an entry here.
+
+# ------------------------------------------------------------
+#  LOCAL-ONLY EXAMPLES  (your local preview only; never published)
+# ------------------------------------------------------------
+#  One exemplar per section that uses every field, plus two fillers each,
+#  so you can try previous/next. They come after your real entries.
+#    Projects:  projects/example (exemplar), example-2, example-3
+#    Research:  projects/example-paper (exemplar), example-paper-2, -3
+# ------------------------------------------------------------
+
+local_projects:
+  - title: "Example project: landing a drone on a moving cart"
+    short_title: "Example project"
+    label: "Course project · CS 5330"
+    summary: "Every feature a project page has, laid out the standard way."
+    link: /projects/example/
+    image: sample-wide.jpg
+    image_position: top
+  - title: "A second example project, with a deliberately long title to test the navigation"
+    short_title: "Second example"
+    summary: "Filler, for trying previous/next."
+    link: /projects/example-2/
+    image: sample-b.jpg
+  - title: "Third example project"
+    summary: "Filler, for trying previous/next."
+    link: /projects/example-3/
+    image: sample-a.jpg
+
+local_research:
+  - title: "GraspPrior: Learning Dexterous Grasps from Human Video"
+    short_title: "GraspPrior"
+    link: /projects/example-paper/      # your own page: you led this paper
+    authors: '**Matthew Gu**\*, A. Author\*, [B. Advisor](https://example.com)'   # \* shows a plain * (equal contribution)
+    venue: "Example Conference 2027"
+    note: "Oral"
+    role: "Led the project: built the method, ran every robot experiment, wrote the paper."
+    summary: "Robot hands learn where and how to grasp from ordinary videos of people."
+    image: projects/example-paper/sample-wide.jpg
+    image_position: center
+    links:
+      - label: Paper
+        url: https://arxiv.org/abs/0000.00000
+      - label: Code
+        url: https://github.com/matthewygu
+      - label: Video
+        url: https://youtu.be/example
+  - title: "A second example paper, for trying previous/next"
+    short_title: "Second paper"
+    link: /projects/example-paper-2/
+    authors: "**Matthew Gu**, A. Advisor"
+    venue: "Example Workshop 2027"
+    image: projects/example-paper-2/sample-b.jpg
+  - title: "A third example paper"
+    link: /projects/example-paper-3/
+    authors: "**Matthew Gu**, A. Author, B. Advisor"
+    venue: "Under review"

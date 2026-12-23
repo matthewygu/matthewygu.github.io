@@ -2,19 +2,37 @@
 layout: default
 ---
 {% comment %}
-  Builds the Coursework page from _data/coursework.yml.
-  You shouldn't need to edit this file — edit _data/coursework.yml instead.
+  Builds the Coursework page from _data/courses.yml (the courses) and
+  _data/coursework.yml (the settings). You shouldn't need to edit this file.
+  The sorting/labeling logic lives in _includes/coursework/.
 {% endcomment %}
-{% assign cw = site.data.coursework %}
+{%- assign cw = site.data.coursework -%}
+{%- assign cw_min = cw.min_courses_to_stand_alone | default: 2 -%}
+{%- assign cw_grad = cw.graduate_from_number -%}
+{%- assign cw_joiner = cw.merged_title_joiner | default: " & " -%}
+{%- include coursework/term.html term=cw.current_term -%}
+{%- assign cw_now = cwt_index -%}
+{%- include coursework/term.html term=cw.last_registered_term -%}
+{%- assign cw_last = cwt_index -%}
+{%- assign cw_preview = false -%}
+{%- if jekyll.environment != "production" and cw.show_planned_locally -%}{%- assign cw_preview = true -%}{%- endif -%}
 {% include style.html %}
 <style>
+  /* Phones: the photo lives on the About page; here the header is just the
+     name and the links, so the page's content starts right away. */
+  @media (max-width: 600px) {
+    .nav-header .nav-profile { display: none !important; }
+    .nav-header { padding-top: 18px !important; padding-bottom: 12px !important; }
+    .nav-header h1 { font-size: 1.5em !important; margin-top: 0 !important; }
+    .local-badge { display: none !important; }
+  }
   .nav-links .nav-link[href$="index.html"] {
     opacity: 1 !important;
     font-weight: 600 !important;
   }
 </style>
 
-<div class="page coursework">
+<div class="page">
 
   <header class="project-header">
     <nav class="back-top">
@@ -24,46 +42,158 @@ layout: default
       </a>
     </nav>
     <h1>{{ page.title }}</h1>
-    {% if cw.graduate_count > 0 %}
-    <p class="course-key">{% include level-badge.html %} Graduate-level course</p>
-    {% endif %}
+    {%- assign cw_any_grad = false -%}
+    {%- if cw_grad -%}
+      {%- for c in site.data.courses -%}
+        {%- assign cwg_num = c.number | plus: 0 -%}
+        {%- if cwg_num >= cw_grad -%}
+          {%- include coursework/status.html course=c -%}
+          {%- if cws_status == "done" or cws_status == "current" or cws_status == "registered" or cws_status == "planned" and cw_preview -%}{%- assign cw_any_grad = true -%}{%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {%- if cw_any_grad %}
+    <p class="course-legend">{% include level-badge.html %} Graduate-level course</p>
+    {%- endif %}
   </header>
 
-  {% comment %}
-    Courses arrive already sorted (by level, department, number) from
-    _plugins/coursework.rb. Each one is rendered by _includes/course.html.
-  {% endcomment %}
-  {% for g in cw.groups %}
+  {% if jekyll.environment != "production" %}
+  {%- comment -%} Only on your computer: lists problems in the settings or courses, if any. {%- endcomment -%}
+  {%- capture cw_problems -%}
+    {%- if cw_now < 0 %}<li>current_term “{{ cw.current_term }}” isn't a valid term.</li>{% endif -%}
+    {%- if cw_last < 0 %}<li>last_registered_term “{{ cw.last_registered_term }}” isn't a valid term.</li>{% endif -%}
+    {%- for c in site.data.courses -%}
+      {%- assign cwp_sec = cw.sections | where: "name", c.section -%}
+      {%- if cwp_sec.size == 0 %}<li>{{ c.subject }} {{ c.number }}: no section named “{{ c.section }}”, so it isn't shown.</li>{% endif -%}
+      {%- include coursework/status.html course=c -%}
+      {%- if cws_status == "invalid" %}<li>{{ c.subject }} {{ c.number }}: term “{{ c.term }}” isn't valid, so it isn't shown.</li>{% endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if cw_problems != "" %}
+  <div class="local-preview"><strong>Fix in _data:</strong><ul>{{ cw_problems }}</ul></div>
+  {%- endif %}
+  {% endif %}
+
+  {%- for s in cw.sections -%}
+    {%- if s.parent -%}
+      {%- comment -%} A child section shows on its own only if it's big enough; otherwise its parent takes it in. {%- endcomment -%}
+      {%- include coursework/sorted.html section=s.name -%}
+      {%- assign cwf_mode = s.fold_into_parent | default: "when_small" -%}
+      {%- assign cwf_alone = false -%}
+      {%- if cwf_mode == "never" and cwk_count > 0 -%}{%- assign cwf_alone = true -%}{%- endif -%}
+      {%- if cwf_mode == "when_small" and cwk_count >= cw_min -%}{%- assign cwf_alone = true -%}{%- endif -%}
+      {%- if cwf_alone %}
   <section class="course-group">
-    <h2>{{ g.name }}</h2>
-    {% for c in g.courses %}
-    {% include course.html course=c %}
-    {% endfor %}
+    <h2>{{ s.name }}</h2>
+    {%- include coursework/rows.html section=s.name %}
   </section>
-  {% endfor %}
+      {%- endif -%}
+    {%- else -%}
+      {%- include coursework/sorted.html section=s.name -%}
+      {%- assign cwm_total = cwk_count -%}
+      {%- assign cwm_title = "" -%}
+      {%- if cwk_count > 0 -%}{%- assign cwm_title = s.name -%}{%- endif -%}
+      {%- assign cwm_children = "" -%}
+      {%- for k in cw.sections -%}
+        {%- if k.parent == s.name -%}
+          {%- include coursework/sorted.html section=k.name -%}
+          {%- assign cwf_mode = k.fold_into_parent | default: "when_small" -%}
+          {%- assign cwf_fold = false -%}
+          {%- if cwf_mode == "always" -%}{%- assign cwf_fold = true -%}{%- endif -%}
+          {%- if cwf_mode == "when_small" and cwk_count < cw_min -%}{%- assign cwf_fold = true -%}{%- endif -%}
+          {%- if cwk_count > 0 and cwf_fold -%}
+            {%- assign cwm_total = cwm_total | plus: cwk_count -%}
+            {%- assign cwm_children = cwm_children | append: k.name | append: "|" -%}
+            {%- if cwm_title == "" -%}{%- assign cwm_title = k.name -%}{%- else -%}{%- assign cwm_title = cwm_title | append: cw_joiner | append: k.name -%}{%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if cwm_total > 0 %}
+  <section class="course-group">
+    <h2>{{ cwm_title }}</h2>
+    {%- include coursework/rows.html section=s.name -%}
+    {%- assign cwm_list = cwm_children | split: "|" -%}
+    {%- for k in cwm_list -%}{%- include coursework/rows.html section=k -%}{%- endfor %}
+  </section>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor %}
 
   {{ content }}
 </div>
 
+{% comment %} Links to one course: /coursework.html#cs5330 (subject and number,
+   lowercase, no space) scrolls to that course, opens its description, and
+   briefly highlights it. On your local preview, each open description has a
+   "Copy link" button that copies that address, ready for a Markdown link. {% endcomment %}
+<style>
+  /* The browser lands the course about a third of the way down the window,
+     in one move; then a soft tint rises and fades so the eye finds it. */
+  .course { scroll-margin-top: 30vh; }
+  .course.course-flash { animation: course-flash 2.6s ease-in-out 0.2s; }
+  @keyframes course-flash {
+    0%   { background-color: transparent; }
+    20%  { background-color: color-mix(in srgb, var(--back-link-hover, #1d1d1f) 7%, transparent); }
+    100% { background-color: transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .course.course-flash { animation: none; }
+  }
+  .course-copy {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 0.6rem; padding: 0; border: 0; background: none;
+    font: inherit; font-size: 0.85rem; color: var(--back-link, #86868b);
+    cursor: pointer;
+  }
+  .course-copy:hover, .course-copy:focus-visible { color: var(--back-link-hover, #1d1d1f); }
+</style>
 <script>
-/* Current semester shows "In progress", future ones "Registered" (you can only
-   register one term ahead); past semesters keep their date. Uses the visitor's
-   date, so the labels never go stale.
-   A term counts as current from the day the previous one ends, so over winter
-   break the coming Spring already shows "In progress". Term end dates
-   ([month 0-11, day]; Fall ends after finals in mid-December): */
 (function () {
-  var ends = { Spring: [4, 1], Summer: [8, 1], Fall: [11, 15] }; // May 1, Sep 1, Dec 15
-  var prev = { Spring: ["Fall", -1], Summer: ["Spring", 0], Fall: ["Summer", 0] };
-  function endOf(term, y) { return new Date(y, ends[term][0], ends[term][1]); }
-  var now = new Date();
-  document.querySelectorAll("[data-term]").forEach(function (el) {
-    var m = /(Spring|Summer|Fall)\s+(\d{4})/.exec(el.getAttribute("data-term"));
-    if (!m) { return; }
-    var term = m[1], y = +m[2];
-    var start = endOf(prev[term][0], y + prev[term][1]), end = endOf(term, y);
-    var label = now < start ? "Registered" : now < end ? "In progress" : "";
-    if (label) { el.firstChild.textContent = label; }
+  var arriving = true;
+  function openCourse() {
+    var id = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    if (!id) { return; }
+    var course = document.getElementById(id);
+    if (!course || !course.classList.contains("course")) { return; }
+    if (course.tagName === "DETAILS") { course.open = true; }
+    // Where to land: the course about a third of the way down the window,
+    // but always far enough down that the black header is fully out of view.
+    var header = document.querySelector(".nav-header");
+    var headerEnd = header ? header.getBoundingClientRect().bottom + window.scrollY : 0;
+    var courseTop = course.getBoundingClientRect().top + window.scrollY;
+    var target = Math.max(courseTop - window.innerHeight * 0.3, Math.ceil(headerEnd));
+    course.style.scrollMarginTop = (courseTop - target) + "px";   // the browser's own jump agrees
+    // Arriving from another page: be in place before the page appears, rather
+    // than smooth-scrolling down after it does. Within the page, glide there.
+    window.scrollTo({ top: target, behavior: arriving ? "instant" : "smooth" });
+    arriving = false;
+    course.classList.remove("course-flash");
+    void course.offsetWidth;            // restart the highlight if it's the same course
+    course.classList.add("course-flash");
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", openCourse);
+  } else {
+    openCourse();
+  }
+  window.addEventListener("hashchange", openCourse);
+
+  // Local preview only: "Copy link" puts the course's address on the clipboard.
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest(".course-copy");
+    if (!btn) { return; }
+    var link = btn.getAttribute("data-link");
+    var label = btn.querySelector("span");
+    function done() {
+      label.textContent = "Copied: " + link;
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function () { label.textContent = "Copy link"; }, 2000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, function () { window.prompt("Copy this link:", link); });
+    } else {
+      window.prompt("Copy this link:", link);
+    }
   });
 })();
 </script>

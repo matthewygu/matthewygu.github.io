@@ -10,5 +10,20 @@
   "markdown.editor.filePaste.videoSnippet": "<video src=\"${src}\" controls></video>",
 
   // VS Code's own Markdown preview renders $math$ too.
-  "markdown.math.enabled": true
+  "markdown.math.enabled": true,
+
+  // Never reformat files on save (keeps YAML and Liquid exactly as written).
+  "editor.formatOnSave": false,
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "never",
+    "source.fixAll.markdownlint": "never",
+    "source.organizeImports": "never"
+  },
+  "[markdown]": {
+    "editor.formatOnSave": false,
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "never",
+      "source.fixAll.markdownlint": "never"
+    }
+  }
 }

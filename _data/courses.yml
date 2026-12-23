@@ -1,0 +1,137 @@
+# ============================================================
+#  COURSES  →  shown on /coursework.html
+#  Settings (current term, section order, ...) are in _data/coursework.yml
+# ============================================================
+#
+#  To add a course, copy one entry below and change it. That's all.
+#  Order in this file doesn't matter: the page sorts courses itself.
+#
+#    subject:      e.g. CS
+#    number:       e.g. 5330
+#    title:        e.g. Pattern Recognition and Computer Vision
+#                  (put it in "quotes" if it contains a colon)
+#    section:      must match a section name in _data/coursework.yml
+#    term:         Spring / Summer A / Summer B / Fall + year, e.g. Fall 2026
+#                  (whether it's shown, and its label, follow from the
+#                  settings in _data/coursework.yml)
+#    description:  catalog description, shown when the row is clicked.
+#                  Leave it empty ("") to make the row not clickable.
+# ------------------------------------------------------------
+
+# ---------------- Machine Learning & Robotics ----------------
+
+- subject: EECE
+  number: 5550
+  title: Mobile Robotics
+  section: Machine Learning & Robotics
+  term: Spring 2027
+  description: >-
+    Investigates the science and engineering of mobile robots. Topics may include kinematics, dynamics, numerical methods, state estimation, control, perception, localization and mapping, and motion planning for mobile robots. Emphasizes practical robot applications ranging from disaster response to healthcare to space exploration.
+
+- subject: CS
+  number: 5180
+  title: Reinforcement Learning and Sequential Decision Making
+  section: Machine Learning & Robotics
+  term: Spring 2027
+  description: >-
+    Introduces reinforcement learning and the underlying computational frameworks and the Markov decision process framework. Covers a variety of reinforcement learning algorithms, including model-based, model-free, value function, policy gradient, actor-critic, and Monte Carlo methods. Examines commonly used representations including deep learning representations and approaches to partially observable problems. Students are expected to have a working knowledge of probability and linear algebra, to complete programming assignments, and to complete a course project that applies some form of reinforcement learning to a problem of interest.
+
+- subject: ME
+  number: 3460
+  title: Robot Dynamics and Control
+  section: Machine Learning & Robotics
+  term: Fall 2026
+  description: >-
+    Covers fundamental components and mechanisms of robotic systems and their multidisciplinary nature. Introduces the robot’s kinematics, dynamics, and control. Presents a quick overview of forward and inverse kinematics, robot dynamics, as well as path planning and control techniques. Topics also include dynamic modeling and analysis of mechanically, electrically, and magnetically driven hydraulic and pneumatic drives; kinematics and motion analysis of linkages; as well as sensing technologies (e.g., position, linear and angular displacements, velocity and acceleration, force and torque sensors) used in robotic systems. Presents kinematics and control of automatic machinery and manufacturing processes, automatic assembly, and inspection robotic systems as representative examples.
+
+- subject: EECE
+  number: 5644
+  title: Introduction to Machine Learning and Pattern Recognition
+  section: Machine Learning & Robotics
+  term: Fall 2026
+  description: >-
+    Studies machine learning (the study and design of algorithms that enable computers/machines to learn from experience/data). Covers a range of algorithms, focusing on the underlying models between each approach. Emphasizes the foundations to prepare students for research in machine learning. Topics include Bayes decision theory, maximum likelihood parameter estimation, model selection, mixture density estimation, support vector machines, neural networks, probabilistic graphics models, and ensemble methods (boosting and bagging). Offers students an opportunity to learn where and how to apply machine learning algorithms and why they work.
+
+# ---------------- Mathematics & Optimization ----------------
+
+- subject: MATH
+  number: 4570
+  title: Matrix Methods in Data Analysis and Machine Learning
+  section: Mathematics & Optimization
+  term: Spring 2027
+  description: >-
+    Introduces concepts and methods of linear algebra for understanding and creating machine learning and deep learning algorithms. Topics include various matrix factorizations, symmetric positive definite matrices, inner product spaces, matrix calculus, applications to probability and statistics, and optimization in high-dimensional spaces. Explores the mathematics behind data analysis, machine learning, and deep learning, including gradient descents, Newton's methods, principal components analysis, linear regression and linear methods in classification, neural networks, and convolutional neural networks. Offers students opportunities to learn and practice Python skills with labs and the final project.
+
+- subject: EECE
+  number: 7323
+  title: Numerical Optimization Methods
+  section: Mathematics & Optimization
+  term: Spring 2027
+  description: >-
+    Introduces fundamental theoretical and algorithmic concepts behind numerical optimization theory for objective functions with finite numbers of parameters. Optimization problems arise ubiquitously in all areas of engineering and science. Presents established numerical methods for iterative unconstrained and constrained optimization. Topics covered include line-search and trust-region strategies, gradient descent and Newton methods and their variations, linear and quadratic programming, penalty-augmented Lagrangian methods, sequential quadratic programming, and interior point methods. The course relies on the use of Matlab in projects. Requires a basic knowledge of calculus and linear algebra.
+
+- subject: MATH
+  number: 2331
+  title: Linear Algebra
+  section: Mathematics & Optimization
+  term: Summer 2026
+  description: >-
+    Uses the Gauss-Jordan elimination algorithm to analyze and find bases for subspaces such as the image and kernel of a linear transformation. Covers the geometry of linear transformations: orthogonality, the Gram-Schmidt process, rotation matrices, and least squares fit. Examines diagonalization and similarity, and the spectral theorem and the singular value decomposition. Is primarily for math and science majors; applications are drawn from many technical fields. Computation is aided by the use of software such as Maple or MATLAB, and graphing calculators.
+
+- subject: MATH
+  number: 3081
+  title: Probability and Statistics
+  section: Mathematics & Optimization
+  term: Spring 2026
+  description: >-
+    Focuses on probability theory. Topics include sample space; conditional probability and independence; discrete and continuous probability distributions for one and for several random variables; expectation; variance; special distributions including binomial, Poisson, and normal distributions; law of large numbers; and central limit theorem. Also introduces basic statistical theory including estimation of parameters, confidence intervals, and hypothesis testing.
+
+- subject: MATH
+  number: 2341
+  title: Differential Equations and Linear Algebra for Engineering
+  section: Mathematics & Optimization
+  term: Spring 2026
+  description: >-
+    Studies ordinary differential equations, their applications, and techniques for solving them including numerical methods (through computer labs using MS Excel and MATLAB), Laplace transforms, and linear algebra. Topics include linear and nonlinear first- and second-order equations and applications include electrical and mechanical systems, forced oscillation, and resonance. Topics from linear algebra, such as matrices, row-reduction, vector spaces, and eigenvalues/eigenvectors, are developed and applied to systems of differential equations. Prior completion of Calculus 2 is strongly recommended.
+
+- subject: MATH
+  number: 2321
+  title: Calculus 3 for Science and Engineering
+  section: Mathematics & Optimization
+  term: Fall 2025
+  description: >-
+    Extends the techniques of calculus to functions of several variables; introduces vector fields and vector calculus in two and three dimensions. Topics include lines and planes, 3D graphing, partial derivatives, the gradient, tangent planes and local linearization, optimization, multiple integrals, line and surface integrals, the divergence theorem, and theorems of Green and Stokes with applications to science and engineering and several computer lab projects. Prior completion of Calculus 2 is strongly recommended.
+
+# ---------------- Computer Science ----------------
+
+- subject: CS
+  number: 3000
+  title: Algorithms and Data
+  section: Computer Science
+  term: Fall 2026
+  description: >-
+    Introduces the basic principles and techniques for the design, analysis, and implementation of efficient algorithms and data representations. Discusses asymptotic analysis and formal methods for establishing the correctness of algorithms. Considers divide-and-conquer algorithms, graph traversal algorithms, and optimization techniques. Introduces information theory and covers the fundamental structures for representing data. Examines flat and hierarchical representations, dynamic data representations, and data compression. Concludes with a discussion of the relationship of the topics in this course to complexity theory and the notion of the hardness of problems.
+
+- subject: CS
+  number: 3100
+  title: Program Design and Implementation 2
+  section: Computer Science
+  term: Spring 2026
+  description: >-
+    Builds on foundations introduced in CS 2100 to examine program design at increasing scales of complexity. Reviews abstraction, encapsulation, inheritance, and interfaces in statically typed object-oriented languages. Presents a comparative approach to software design patterns and paradigms, including object-oriented and functional programming. Offers students an opportunity to obtain a deeper understanding of the principles of program design including interface design, test-driven development, graphical design notations, reusable software components, and open-source ecosystems. Illustrates the impact of design-time decisions on software correctness including accessibility, changeability, performance, reusability, and privacy. Students collaborate throughout the semester to design and implement a large software project.
+
+- subject: CS
+  number: 2100
+  title: Program Design and Implementation 1
+  section: Computer Science
+  term: Fall 2025
+  description: >-
+    Builds on prior introductory programming experience (from inside or outside Northeastern University) to examine the fundamentals of program design and implementation. Studies design of data- and object-oriented programs including common patterns; use of data structures; and underlying principles such as abstraction, encapsulation, inheritance, and interfaces. Introduces common software engineering practices such as test-driven development, version control, development environments, and good programming habits. Students practice using these design principles by writing medium-sized applications and using data science libraries. Covers skills needed to identify and respond to ethical challenges that arise in the program design process.
+
+- subject: CS
+  number: 1800
+  title: Discrete Structures
+  section: Computer Science
+  term: Fall 2025
+  description: >-
+    Introduces the mathematical structures and methods that form the foundation of computer science. Studies structures such as sets, tuples, sequences, lists, trees, and graphs. Discusses functions, relations, ordering, and equivalence relations. Examines inductive and recursive definitions of structures and functions. Discusses principles of proof such as truth tables, inductive proof, and basic logic. Also covers the counting techniques and arguments needed to estimate the size of sets, the growth of functions, and the space-time complexity of algorithms.

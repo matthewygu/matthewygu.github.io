@@ -5,21 +5,45 @@ layout: default
   Wraps every project page: back link, title, summary, previous/next links,
   click-to-enlarge for images, and a table of contents (built from the
   page's ## headings; shown on wide screens when there are 3 or more).
-  The title and summary come from this project's card in _data/work.yml
-  (matched by link), so you only write them once. Previous/next follow the
-  order of the cards there (cards linking off-site are skipped).
+  The title and summary come from this page's entry in _data/work.yml
+  (matched by link): its project card, or for a paper page, its Research
+  entry. So you only write them once. Previous/next stay within the page's
+  own section, in the order written there: projects go to projects, papers
+  to papers (entries linking off-site are skipped).
   You shouldn't need to edit this file.
 {% endcomment %}
 {% assign card = nil %}
 {% assign prev = nil %}
 {% assign next = nil %}
-{% for p in site.data.work.projects %}
+{% comment %} The cards, plus the local-only example cards on your local preview. {% endcomment %}
+{% assign projects = site.data.work.projects | default: "" %}
+{% if projects == "" %}{% assign projects = "" | split: "," %}{% endif %}
+{% if jekyll.environment != "production" and site.data.work.local_projects %}{% assign projects = projects | concat: site.data.work.local_projects %}{% endif %}
+{% for p in projects %}
   {% if p.link contains "://" %}{% continue %}{% endif %}
   {% assign link = p.link | append: "/" | replace: "//", "/" %}
   {% if card and next == nil %}{% assign next = p %}{% endif %}
   {% if p.link == page.url or link == page.url %}{% assign card = p %}{% endif %}
   {% unless card %}{% assign prev = p %}{% endunless %}
 {% endfor %}
+{% comment %} Not a project card? Then a paper page: look in Research (plus the
+   local-only sample entries on your local preview). {% endcomment %}
+{% assign pager_label = "More projects" %}
+{% unless card %}
+  {% assign prev = nil %}
+  {% assign pager_label = "More research" %}
+  {% assign research = site.data.work.research | default: "" %}
+  {% if research == "" %}{% assign research = "" | split: "," %}{% endif %}
+  {% if jekyll.environment != "production" and site.data.work.local_research %}{% assign research = research | concat: site.data.work.local_research %}{% endif %}
+  {% for p in research %}
+    {% unless p.link %}{% continue %}{% endunless %}
+    {% if p.link contains "://" %}{% continue %}{% endif %}
+    {% assign link = p.link | append: "/" | replace: "//", "/" %}
+    {% if card and next == nil %}{% assign next = p %}{% endif %}
+    {% if p.link == page.url or link == page.url %}{% assign card = p %}{% endif %}
+    {% unless card %}{% assign prev = p %}{% endunless %}
+  {% endfor %}
+{% endunless %}
 {% assign heading = card.title | default: page.title %}
 {% assign summary = page.summary | default: card.summary %}
 {% include style.html %}
@@ -29,9 +53,18 @@ layout: default
     font-weight: 600 !important;
   }
 </style>
+{% include project-design.html %}
+
+{% comment %} The way back, always at hand: a quiet arrow in the top-left
+   corner that stays put while you read; "All work" appears beside it
+   whenever the top bar shows. {% endcomment %}
+<a class="back-float" href="{{ '/work.html' | relative_url }}" aria-label="All work"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="9" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.5"/></svg><span aria-hidden="true">All work</span></a>
 
 {% assign sections = content | split: '<h2 id="' %}
-<div class="page">
+{% comment %} citation_colors: mono (default), earth, sky, melon or apple, set in
+   _config.yml for the whole site, or in a page's front matter. {% endcomment %}
+{% assign cite_palette = page.citation_colors | default: site.citation_colors | default: "mono" %}
+<div class="page cite-{{ cite_palette }}">
 
   {% if sections.size > 3 %}
   <aside class="toc" aria-label="On this page">
@@ -55,32 +88,57 @@ layout: default
         All work
       </a>
     </nav>
+    {% comment %} With a short name (short_title: in the card or this page's front
+       matter), phones show it large with the full title beneath, the way
+       project pages split "NeRF" from its paper title. Computers show the
+       full title as before. {% endcomment %}
+    {% assign short = page.short_title | default: card.short_title %}
+    {% if short and short != heading %}
+      {% assign short_prefix = short | append: ":" %}
+      {% assign subtitle = heading %}
+      {% if heading contains short_prefix %}{% assign subtitle = heading | remove_first: short_prefix | strip %}{% endif %}
+    <h1 class="has-short"><span class="title-full">{{ heading }}</span><span class="title-short" aria-hidden="true">{{ short }}</span><span class="title-sub" aria-hidden="true">{{ subtitle }}</span></h1>
+    {% else %}
     <h1>{{ heading }}</h1>
+    {% endif %}
     {% if summary %}<p class="project-summary">{{ summary }}</p>{% endif %}
+    {% comment %} Who, where, and when, like a paper's authors and venue. {% endcomment %}
+    {% if page.authors %}<p class="project-authors">{{ page.authors | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>{% endif %}
+    {% if page.venue %}<p class="project-venue">{{ page.venue }}</p>{% endif %}
+    {% if page.links %}
+    <p class="project-links link-line">
+      {% for l in page.links %}<a href="{{ l.url }}">{% include link-icon.html link=l %}<span>{{ l.label }}</span></a>{% endfor %}
+    </p>
+    {% endif %}
   </header>
 
   {{ content }}
 
-  {% if card %}{% if prev or next %}
-  <nav class="project-pager" aria-label="More projects">
-    {% if prev %}
-    <a class="pager-link prev" href="{{ prev.link | append: '/' | replace: '//', '/' | relative_url }}">
+  {% comment %} The end of the page: previous and next page in the same section
+     (projects or research, in the order of _data/work.yml; the left/right
+     arrow keys go there too), and below them, the way back to all work. {% endcomment %}
+  <nav class="project-pager project-end" aria-label="{{ pager_label }}">
+    {% if card and prev %}
+    <a class="pager-link prev" rel="prev" href="{{ prev.link | append: '/' | replace: '//', '/' | relative_url }}">
       <span class="pager-label"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span>
-      <span class="pager-title">{{ prev.title }}</span>
+      <span class="pager-title" title="{{ prev.title | escape }}">{{ prev.short_title | default: prev.title }}</span>
     </a>
     {% else %}<span></span>{% endif %}
-    {% if next %}
-    <a class="pager-link next" href="{{ next.link | append: '/' | replace: '//', '/' | relative_url }}">
+    <a class="all-work" href="{{ '/work.html' | relative_url }}"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="9" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.5"/></svg>All work</a>
+    {% if card and next %}
+    <a class="pager-link next" rel="next" href="{{ next.link | append: '/' | replace: '//', '/' | relative_url }}">
       <span class="pager-label">Next<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span class="pager-title">{{ next.title }}</span>
+      <span class="pager-title" title="{{ next.title | escape }}">{{ next.short_title | default: next.title }}</span>
     </a>
-    {% endif %}
+    {% else %}<span></span>{% endif %}
   </nav>
-  {% endif %}{% endif %}
 
 </div>
 
 <div class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged image" tabindex="-1">
+  <button type="button" class="lightbox-close" aria-label="Close">
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
   <figure><img alt=""><figcaption></figcaption></figure>
 </div>
 
@@ -90,6 +148,14 @@ layout: default
 (function () {
   var links = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
   if (!links.length) { return; }
+  // Each label is just its heading's text, taken from the page itself. (The
+  // labels written at build time can pick up a whole section with some
+  // Markdown versions; this makes them right either way.)
+  links.forEach(function (a) {
+    var h = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+    var label = a.querySelector(".toc-label");
+    if (h && label) { label.textContent = h.textContent.trim(); }
+  });
   var track = document.querySelector(".toc-track");
   var fill = document.querySelector(".toc-fill");
   var dots = links.map(function (a) { return a.querySelector(".toc-dot"); });
@@ -158,7 +224,8 @@ layout: default
 })();
 
 /* Click an image to see it full screen. Only images that have more detail
-   than shown (or are marked .pixel) can be enlarged. Click or Esc closes. */
+   than shown (or are marked .pixel) can be enlarged. The close button, a
+   click anywhere, or Esc closes it. */
 (function () {
   var box = document.querySelector(".lightbox");
   var big = box.querySelector("img");

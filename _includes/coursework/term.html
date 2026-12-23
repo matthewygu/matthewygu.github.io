@@ -1,0 +1,16 @@
+{%- comment -%}
+  Reads a term like "Summer B 2027".
+  Sets cwt_index (a number that sorts terms in time order; -1 if the term
+  isn't understood) and cwt_label (how the term is shown, e.g. "Summer 2027").
+{%- endcomment -%}
+{%- assign cwt_text = include.term | append: "" | strip -%}
+{%- assign cwt_parts = cwt_text | split: " " -%}
+{%- assign cwt_year = cwt_parts | last | plus: 0 -%}
+{%- assign cwt_season = cwt_text | remove: cwt_parts.last | strip -%}
+{%- assign cwt_index = -1 -%}
+{%- if cwt_year > 999 -%}
+  {%- for cwt_s in site.data.coursework.term_order -%}
+    {%- if cwt_s == cwt_season -%}{%- assign cwt_index = cwt_year | times: 10 | plus: forloop.index -%}{%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- assign cwt_label = site.data.coursework.term_display[cwt_season] | default: cwt_season | append: " " | append: cwt_year -%}

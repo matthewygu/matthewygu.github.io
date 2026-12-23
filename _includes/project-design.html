@@ -1,0 +1,742 @@
+{%- comment -%}
+  Project pages only (included by _layouts/project.html):
+  - The big black header becomes a slim frosted bar with just the nav links
+    and the theme switch. It shows at the top of the page, where nothing is
+    underneath it. Once you scroll, it steps aside so the page has the whole
+    screen, and comes back only when you ask for it: point at the top edge,
+    tab to it with the keyboard, or scroll up on a phone. It fades, never
+    slides, so it stays calm.
+  - A paper-like layout: a modest centered title block (title, summary,
+    links), one left-aligned reading column, and pictures and videos centered
+    in it, never wider than the text.
+  - The contents list sits in the right margin and fades in once you're past
+    the title.
+{%- endcomment -%}
+<style>
+  /* ---------- Light top bar ---------- */
+  nav.nav-header {
+    position: fixed !important;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    /* 56px of bar plus a 2px soft edge below it, so the tint and blur end
+       crisply but without a hard line. */
+    height: 58px;
+    padding: 0 20px 2px !important;
+    -webkit-mask-image: linear-gradient(to bottom, #000 56px, transparent);
+    mask-image: linear-gradient(to bottom, #000 56px, transparent);
+    box-sizing: border-box;
+    /* Frosted glass, like Apple's nav bar: a see-through tint, with whatever
+       scrolls underneath blurred and its colors gently boosted. */
+    background: var(--body-background, #fff) !important;
+    background: color-mix(in srgb, var(--body-background, #fff) 72%, transparent) !important;
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  /* Its own name for the page transition: it stays still between projects,
+     and fades when you go to a page with the black header. */
+  nav.nav-header { view-transition-name: site-bar; }
+  nav.nav-header .nav-profile,
+  nav.nav-header h1,
+  nav.nav-header > p { display: none !important; }
+  nav.nav-header #nav-mobile-menu,
+  nav.nav-header .nav-links { margin: 0 !important; padding: 0 !important; }
+  nav.nav-header .nav-links .nav-link {
+    color: var(--back-link) !important;
+    opacity: 1 !important;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+  }
+  nav.nav-header .nav-links .nav-link[href$="work.html"] { color: var(--back-link-hover) !important; }
+  @media (hover: hover) {
+    nav.nav-header .nav-links .nav-link:hover { color: var(--back-link-hover) !important; }
+  }
+
+  /* Theme switch and local badge: restyled for a light bar, and they come and go with it */
+  .theme-switch-wrap .theme-switch,
+  .local-badge {
+    position: fixed !important;
+    top: 11px !important;
+    z-index: 51;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .theme-switch-wrap .theme-switch { pointer-events: none; background: rgba(128, 128, 128, 0.14); }
+  .theme-switch-wrap .theme-thumb {
+    background: var(--body-background, #fff);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  }
+  .theme-switch-wrap .theme-icon { color: var(--body-color, #212121); }
+  .theme-switch-wrap .theme-switch:focus-visible { outline-color: var(--back-link); }
+  .local-badge {
+    border-color: rgba(128, 128, 128, 0.5) !important;
+    color: var(--back-link) !important;
+  }
+
+  /* No blur while pages are changing: the transition draws the bar on its
+     own layer, where the blur would smear the previous page. */
+  html:active-view-transition nav.nav-header {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html.top-shown nav.nav-header,
+  html.top-shown .theme-switch-wrap .theme-switch,
+  html.top-shown .local-badge { opacity: 1; pointer-events: auto; }
+  .local-badge { pointer-events: none !important; }
+  /* An enlarged image has the screen to itself */
+  html.lightbox-open nav.nav-header,
+  html.lightbox-open .theme-switch-wrap .theme-switch,
+  html.lightbox-open .local-badge { opacity: 0 !important; pointer-events: none !important; }
+
+  @media (max-width: 600px) {
+    .local-badge { display: none !important; }
+    nav.nav-header { justify-content: flex-start !important; }
+    /* Phones: no floating icon. On a phone you read near the top of the
+       screen, so nothing sits there while you scroll down. Like Safari and
+       most reading apps, scrolling up a little brings the bar back (with
+       its Work link), and the end of the page has All work. */
+    .main a.back-float { display: none !important; }
+  }
+
+  /* ---------- Page layout ---------- */
+  .main { padding-top: 96px !important; }
+  .page { max-width: 720px !important; }
+
+  /* Title block, centered like a paper's: title, summary, and the links that
+     belong to them. Kept modest in size so it frames the page rather than
+     announcing it. The write-up below reads left-aligned, as in a paper.
+     (The back link is replaced by the bar's Work link.) */
+  .project-header { text-align: center; margin-bottom: 3rem !important; }
+  .project-header .back-top { display: none; }
+  .page .project-header h1 { font-size: 2.25rem !important; }
+  .page .project-header .project-summary { max-width: 34em; margin: 0 auto !important; }
+  /* Authors and venue: two quiet lines, as under a paper's title */
+  /* A clear pause after the title and summary, as on a paper's title page,
+     before the who/where/when details and links, which stay close together */
+  .page .project-header .project-authors {
+    margin: 1.75rem 0 0 !important;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .page .project-header .project-venue {
+    margin: 0.1rem 0 0 !important;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--back-link);
+  }
+  /* Solo projects have no authors line: the venue keeps the same distance
+     from the summary that the authors line would have had */
+  .page .project-header .project-summary + .project-venue { margin-top: 1.75rem !important; }
+  /* Short name + full title: computers show the full title only */
+  .project-header .title-short,
+  .project-header .title-sub { display: none; }
+
+  /* Phones: a title block sized for a narrow screen (the title in about
+     three lines, then the summary, venue, and links close beneath it), so the teaser shows up sooner. */
+  @media (max-width: 600px) {
+    .main { padding-top: 68px !important; }
+    .project-header { margin-bottom: 1.75rem !important; }
+    .page .project-header h1 { font-size: 1.4rem !important; line-height: 1.25 !important; }
+    /* Section headings scale down with it, so the title stays the largest
+       thing on the page, as on a computer. */
+    .page h2 { font-size: 1.3rem !important; margin-top: 3rem !important; }
+    .page h3 { font-size: 1.08rem !important; margin-top: 2.25rem !important; }
+    .page .project-header .project-summary { font-size: 0.95rem !important; margin-top: 0.4rem !important; }
+    .page .project-header .project-summary + .project-venue { margin-top: 0.9rem !important; }
+    .page .project-header .project-venue { font-size: 0.85rem !important; }
+    .page .project-header .project-links { margin-top: 0.6rem !important; }
+    /* Like headlines elsewhere: lines of even length (no lone last word)
+       and tighter type, so the lines read as one block. */
+    .page .project-header h1 { text-wrap: balance; letter-spacing: -0.01em; line-height: 1.18 !important; }
+    .page .project-header .project-summary { text-wrap: balance; }
+    /* With a short name: the name large, the full title beneath it. */
+    .project-header h1.has-short .title-full {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    .project-header h1.has-short .title-short {
+      display: block; font-size: 2rem; line-height: 1.1; letter-spacing: -0.015em;
+    }
+    .project-header h1.has-short .title-sub {
+      display: block; margin-top: 0.4rem;
+      font-size: 1.02rem; font-weight: 600; line-height: 1.3; letter-spacing: 0;
+      text-wrap: balance;
+    }
+    /* The full title already says what it is, so the summary line would only
+       make the block top-heavy here; the Overview below covers it. */
+    .project-header h1.has-short + .project-summary { display: none; }
+    .project-header h1.has-short ~ .project-venue { margin-top: 0.9rem !important; }
+  }
+  /* Links: the shared light text line (.link-line in style.html), centered */
+  .project-links {
+    justify-content: center;
+    margin: 1.1rem 0 0 !important;
+  }
+
+  /* ---------- Pictures and videos ---------- */
+  /* Never wider than the text, always centered. Height decides how big a
+     picture feels: one taller than about half the screen pushes the text out
+     of view and turns reading into scrolling past pictures. So pictures fill
+     the column's width but stop at 480px tall (or 60% of a short window),
+     shrinking to fit: wide, short figures like result strips keep their full
+     width, tall ones get smaller. Click any shrunk picture for full size. */
+  .page > figure > img:not([width]):not([height]):not([style]),
+  .page > figure > video:not([width]):not([height]):not([style]),
+  .page > video:not([width]):not([height]):not([style]) {
+    width: auto;
+    max-width: 100%;
+    max-height: min(480px, 60vh);
+  }
+  .page figure img,
+  .page figure video,
+  .page > video {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .page figcaption { text-align: center; }
+  /* A figure hugs its picture and sits centered, so its caption wraps at the
+     picture's width instead of running past it. (Pictures you size yourself,
+     media rows, and YouTube embeds keep the full column.) */
+  .page > figure:not(:has(img[width], img[height], img[style])):not(.media-row):not(.video-embed):not(.table):not(.media-slides):not(.sized-img) {
+    width: fit-content;
+    max-width: 100%;
+    /* never narrower than a comfortable reading line, so a small picture
+       doesn't get a tall, thin caption (the picture stays centered) */
+    min-width: min(28rem, 100cqw);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .page > figure:not(:has(img[width], img[height], img[style])):not(.media-row):not(.video-embed):not(.table):not(.media-slides):not(.sized-img) > figcaption {
+    width: 0;
+    min-width: 100%;   /* follows the figure's width; never widens it */
+  }
+  /* Captions follow what they describe: as wide as the picture, group or
+     table, but never narrower than a comfortable reading line (28rem, about
+     60 characters) and never wider than the column. A caption wider than
+     its figure stays centered under it. */
+  .page { container-type: inline-size; }   /* lets captions measure the column (100cqw) */
+  .page figure:is(.sized-img, .media-row.sized, .media-slides.sized, .table.sized) > figcaption {
+    min-width: min(28rem, 100cqw);
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .page figure.sized-img > img { width: 100% !important; max-width: 100% !important; }
+  @media (min-width: 601px) {
+    .page figure.table.sized { overflow: visible; }   /* lets its caption reach the reading width */
+  }
+
+  /* ---------- Spacing: a gap shows where things begin and end ---------- */
+  /* Like a paper: more space before a section than inside it, a heading
+     sits close to what it introduces, and a figure keeps its caption close
+     but stands apart from the text around it. */
+  .page h2 { margin-top: 4.5rem; margin-bottom: 1rem; }
+  .page h3 { margin-top: 3rem; margin-bottom: 0.75rem; font-size: 1.2rem; }
+  .page > h2 + *, .page > h3 + * { margin-top: 0 !important; }
+  .page > figure, .page > video { margin-top: 2.75rem; margin-bottom: 2.75rem; }
+  .page > h2 + figure, .page > h3 + figure { margin-top: 0.25rem !important; }
+  .page figcaption { margin-top: 0.75rem; }
+
+  /* ---------- Tables (with a caption: figure.table) ---------- */
+  .page figure.table { overflow-x: auto; }   /* a wide table scrolls on phones */
+  .page figure.table.sized { max-width: 100%; }   /* {: width="60%"}: centered, never wider than the column */
+  .page figure.media-row.sized, .page figure.media-slides.sized { max-width: 100%; }
+  @media (max-width: 600px) {
+    .page figure.table.sized { width: auto !important; }   /* phones: full width, so it isn't cramped */
+    .page figure.media-row.sized, .page figure.media-slides.sized { width: auto !important; }
+  }
+  .page figure.table table { margin-bottom: 0.25rem; }
+
+  /* ---------- Reading text: room between paragraphs, even edges ---------- */
+  .page > p {
+    margin-top: 1em;
+    margin-bottom: 1em;
+  }
+  /* Justified, like a paper, with hyphenation so the word spacing stays
+     even. Phones keep a ragged edge: on a narrow column, justifying leaves
+     big gaps between words. */
+  @media (min-width: 600px) {
+    .page > p {
+      text-align: justify;
+      -webkit-hyphens: auto;
+      hyphens: auto;
+      text-wrap: pretty;
+    }
+  }
+
+  /* ---------- Back arrow, top left, always there ---------- */
+  /* The arrow stays while you read; "All work" appears beside it when the
+     top bar does, in the same style as the bar's links. */
+  .main a.back-float {
+    position: fixed;
+    top: 12px;
+    left: 16px;
+    z-index: 52;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 9px;
+    border-radius: 999px;
+    color: var(--back-link) !important;
+    text-decoration: none !important;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+  .main a.back-float svg { flex: none; }
+  .main a.back-float span { opacity: 0; transition: opacity 0.2s ease; }
+  html.top-shown .main a.back-float span { opacity: 1; }
+  .main a.back-float:focus-visible { color: var(--back-link-hover) !important; outline: 2px solid var(--back-link); outline-offset: 2px; }
+  @media (hover: hover) {
+    .main a.back-float:hover { color: var(--back-link-hover) !important; }
+  }
+  /* Phones: text can scroll under the corner, so the arrow gets the bar's frosted backing */
+  @media (max-width: 600px) {
+    .main a.back-float {
+      background: var(--body-background, #fff);
+      background: color-mix(in srgb, var(--body-background, #fff) 72%, transparent);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+  }
+  html.lightbox-open .main a.back-float { opacity: 0; pointer-events: none; }
+  html:active-view-transition .main a.back-float { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* Local preview: the badge moves to the right, beside the theme switch,
+     so the arrow has the left corner to itself */
+  .local-badge { left: auto !important; right: 148px !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .main a.back-float span { transition: none; }
+  }
+
+  /* ---------- End of the page: previous / next, then all work ---------- */
+  .project-end {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2rem;
+  }
+  .project-end .pager-link { max-width: 100%; min-width: 0; grid-row: 1; }
+  /* One line per title: a long one ends in "…" instead of wrapping
+     (pointing at it shows the full title; short_title: in the card sets a
+     shorter name for these links) */
+  .project-end .pager-title {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .project-end .pager-link.prev { grid-column: 1; }
+  .project-end .pager-link.next { grid-column: 2; justify-self: end; }
+  /* Titles in a quieter weight, so the row reads as a way onward, not a heading */
+  .project-end .pager-title { font-weight: 500 !important; font-size: 1rem !important; line-height: 1.45; }
+  .project-end > span { display: none; }   /* placeholders when there's no previous/next */
+  /* All work: a small grid icon (all the projects), so it doesn't read as
+     another "previous" next to the ‹ Previous link */
+  .main .project-end a.all-work {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+    margin-top: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--back-link) !important;
+    text-decoration: none !important;
+    transition: color 0.2s ease;
+  }
+  .main .project-end a.all-work svg { flex: none; }
+  .main .project-end a.all-work:focus-visible { color: var(--back-link-hover) !important; outline: 2px solid var(--back-link); outline-offset: 3px; border-radius: 2px; }
+  @media (hover: hover) {
+    .main .project-end a.all-work:hover { color: var(--back-link-hover) !important; }
+  }
+  /* With a single project there's no row above: all work sits on its own */
+  .project-end:not(:has(.pager-link)) { border-top: 0; padding-top: 0; }
+  .project-end:not(:has(.pager-link)) a.all-work { margin-top: 0; }
+  .project-end:not(:has(.pager-link)) { row-gap: 0; }   /* no empty row above it either */
+  /* The end in one rhythm: a big pause, then previous/next and All work
+     close together (one way onward), then a quieter gap to the copyright. */
+  .main .project-end:has(.pager-link) a.all-work { margin-top: 0.45rem; }
+  .main:has(.project-end) { padding-bottom: 6px !important; }
+  /* After the appendix row, its line is enough: no second divider */
+  .appendix + .project-end { border-top: 0; margin-top: 2.5rem; padding-top: 0; }
+  /* The end of the page is the biggest break on it: as much room as a new
+     section, and no divider line. (A heading's text sits a little below its
+     box, so these lines get slightly more margin than a heading to look the
+     same: the visible gap matches the one above Results or Approach.) */
+  .page .project-end { margin-top: 5.125rem !important; padding-top: 0 !important; border-top: 0 !important; }
+  @media (max-width: 600px) {
+    .page .project-end { margin-top: 3.4rem !important; }
+  }
+  /* The appendix is extra material, not part of the Conclusion: a
+     section's worth of space above it too. */
+  .page > .appendix { margin-top: 5.3rem; }
+  @media (max-width: 600px) {
+    .page > .appendix { margin-top: 3.4rem; }
+  }
+  /* The way onward is already there, faintly, and brightens when you reach
+     it (once per visit): a hint, rather than something appearing. */
+  .project-end.fade-pending { opacity: 0.35; }
+  .project-end.fade-in { opacity: 1; transition: opacity 0.6s ease-out; }
+
+  /* ---------- Contents list: right margin, after the title ---------- */
+  .toc { display: none !important; }
+  @media (min-width: 1200px) {
+    .page { position: relative; }
+    .toc {
+      display: block !important;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: auto !important;
+      left: calc(100% + 56px);
+      width: max-content;
+      max-width: 180px;
+    }
+    .toc-inner {
+      top: 96px !important;
+      max-height: calc(100vh - 140px) !important;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
+    }
+    html.toc-on .toc-inner { opacity: 1; transform: none; pointer-events: auto; }
+    .page h2[id] { scroll-margin-top: 84px !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    nav.nav-header, .theme-switch-wrap .theme-switch, .local-badge, .toc-inner { transition: none; }
+  }
+
+  /* ---------- Slides: one picture at a time ({: .slides}, PDF #pages) ---------- */
+  .page figure.media-slides { outline: none; }
+  .media-slides .slides-stage {
+    display: grid;            /* every slide in one cell: the tallest sets the height */
+    touch-action: pan-y;      /* a sideways swipe changes the slide; scrolling still works */
+  }
+  .media-slides .slides-stage > * {
+    grid-area: 1 / 1;
+    justify-self: center;
+    align-self: center;
+    max-width: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .media-slides .slides-stage > .is-current {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.25s ease, visibility 0s;
+  }
+  .media-slides .slides-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    margin-top: 0.6rem;
+    color: var(--back-link);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .media-slides .slides-bar button {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+    background: none; color: inherit; cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+  .media-slides .slides-bar button:disabled { opacity: 0.3; cursor: default; }
+  .media-slides .slides-bar button:not(:disabled):focus-visible { outline: 2px solid var(--back-link); }
+  @media (hover: hover) {
+    .media-slides .slides-bar button:not(:disabled):hover {
+      color: var(--back-link-hover);
+      background: color-mix(in srgb, var(--back-link) 12%, transparent);
+    }
+  }
+  .page figure.media-slides:focus-visible .slides-stage { outline: 2px solid var(--back-link); outline-offset: 4px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    .media-slides .slides-stage > * { transition: none; }
+  }
+
+  /* ---------- Code blocks: a Copy button in the corner (e.g. for a BibTeX citation) ---------- */
+  .page div.highlighter-rouge, .page figure.highlight { position: relative; }
+  .code-copy {
+    position: absolute; top: 8px; right: 8px;
+    padding: 3px 9px; border: 0; border-radius: 6px;
+    font: inherit; font-size: 0.75rem; font-weight: 500;
+    color: var(--back-link);
+    /* a tint over the code block's own color (set by the script), so code
+       scrolling underneath never shows through the button */
+    background-image: linear-gradient(color-mix(in srgb, var(--back-link) 16%, transparent), color-mix(in srgb, var(--back-link) 16%, transparent));
+    cursor: pointer;
+    opacity: 0; transition: opacity 0.2s ease, color 0.2s ease;
+  }
+  .page div.highlighter-rouge:hover .code-copy,
+  .page figure.highlight:hover .code-copy,
+  .code-copy:focus-visible, .code-copy.copied { opacity: 1; }
+  @media (hover: none) { .code-copy { opacity: 1; } }
+  .code-copy:hover { color: var(--back-link-hover); }
+</style>
+<noscript><style>
+  nav.nav-header, .theme-switch-wrap .theme-switch, .local-badge, .toc-inner {
+    opacity: 1 !important; transform: none !important; pointer-events: auto !important;
+  }
+</style></noscript>
+<script>
+(function () {
+  var root = document.documentElement;
+
+  // The contents list appears once the title block has scrolled away.
+  // (Looked up here: this script runs before the title block exists.)
+  function onScroll() {
+    var header = document.querySelector(".project-header");
+    if (header) {
+      root.classList.toggle("toc-on", header.getBoundingClientRect().bottom < 0);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("DOMContentLoaded", onScroll);
+
+  // The bar: shown at the top of the page; once you've scrolled, only while
+  // the pointer is at the top edge or the keyboard is on it.
+  var TOP = 40;      // px scrolled: within this, the bar always shows
+  var ZONE = 72;     // px from the top of the window: pointing here shows it
+  var LINGER = 350;  // ms it stays after the pointer leaves, so it doesn't flicker
+  var inZone = false;
+  var hideTimer = null;
+  function barParts() {
+    return [".nav-header", ".theme-switch", ".local-badge", ".back-float"]
+      .map(function (q) { return document.querySelector(q); }).filter(Boolean);
+  }
+  function focused() {
+    return barParts().some(function (el) { return el.contains(document.activeElement); });
+  }
+  function update() {
+    if (window.scrollY < TOP || inZone || focused()) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+      root.classList.add("top-shown");
+    } else if (root.classList.contains("top-shown") && !hideTimer) {
+      hideTimer = setTimeout(function () {
+        hideTimer = null;
+        if (!(window.scrollY < TOP || inZone || focused())) { root.classList.remove("top-shown"); }
+      }, LINGER);
+    }
+  }
+  document.addEventListener("mousemove", function (e) {
+    var now = e.clientY < ZONE;
+    if (now !== inZone) { inZone = now; update(); }
+  });
+  document.documentElement.addEventListener("mouseleave", function () { inZone = false; update(); });
+  document.addEventListener("focusin", update);
+  document.addEventListener("focusout", function () { setTimeout(update, 0); });
+  window.addEventListener("scroll", update, { passive: true });
+
+  // Touch screens have no pointer to aim with: scrolling up brings the bar
+  // back, scrolling down puts it away.
+  if (window.matchMedia("(hover: none)").matches) {
+    var lastY = window.scrollY;
+    window.addEventListener("scroll", function () {
+      var y = window.scrollY;
+      if (y < lastY - 6) { inZone = true; update(); }
+      else if (y > lastY + 6) { inZone = false; update(); }
+      lastY = y;
+    }, { passive: true });
+  }
+  update();
+
+  // Videos play on their own, silently and on a loop, while they're on
+  // screen, and pause when they scroll away: a demo shows the work running
+  // without anyone pressing play. Not if the reader prefers reduced motion,
+  // or for a video marked class="manual" (say, one with narration). If the
+  // reader pauses one, it stays paused.
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+    if (!("IntersectionObserver" in window)) { return; }
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (v.dataset.readerPaused) { return; }
+        if (e.isIntersecting) {
+          v.play().catch(function () {});
+        } else if (!v.paused) {
+          v.dataset.autoPausing = "1";
+          v.pause();
+        }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll(".page video:not(.manual)").forEach(function (v) {
+      v.muted = true;
+      v.setAttribute("muted", "");
+      v.loop = true;
+      v.playsInline = true;
+      v.addEventListener("pause", function () {
+        if (v.dataset.autoPausing) { delete v.dataset.autoPausing; }
+        else if (!v.ended) { v.dataset.readerPaused = "1"; }
+      });
+      v.addEventListener("play", function () { delete v.dataset.readerPaused; });
+      seen.observe(v);
+    });
+  });
+
+  // These run once the page's content exists (this script is in the head).
+  function whenReady(fn) {
+    if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", fn); } else { fn(); }
+  }
+
+  // Side by side: each picture's share of the width follows its shape, so
+  // they all come out the same height.
+  whenReady(function () { document.querySelectorAll(".media-row-items").forEach(function (row) {
+    Array.prototype.forEach.call(row.children, function (el) {
+      function fit() {
+        var w = el.naturalWidth || el.videoWidth, h = el.naturalHeight || el.videoHeight;
+        if (w && h) { el.style.flexGrow = (w / h).toFixed(4); }
+      }
+      if (el.tagName === "IMG") {
+        if (el.complete) { fit(); } else { el.addEventListener("load", fit); }
+      } else if (el.tagName === "VIDEO") {
+        if (el.readyState >= 1) { fit(); } else { el.addEventListener("loadedmetadata", fit); }
+      }
+    });
+  }); });
+
+  // Slides: one picture at a time, with the arrows, the arrow keys (when the
+  // slides are selected), or a sideways swipe.
+  whenReady(function () { document.querySelectorAll(".media-slides").forEach(function (fig) {
+    var items = Array.prototype.slice.call(fig.querySelector(".slides-stage").children);
+    var count = fig.querySelector(".slides-count");
+    var prev = fig.querySelector(".slides-prev");
+    var next = fig.querySelector(".slides-next");
+    var i = 0;
+    function show(n) {
+      i = Math.max(0, Math.min(items.length - 1, n));
+      items.forEach(function (el, k) {
+        el.classList.toggle("is-current", k === i);
+        if (k === i) { el.removeAttribute("aria-hidden"); } else { el.setAttribute("aria-hidden", "true"); }
+      });
+      count.textContent = (i + 1) + " / " + items.length;
+      prev.disabled = i === 0;
+      next.disabled = i === items.length - 1;
+    }
+    prev.addEventListener("click", function () { show(i - 1); });
+    next.addEventListener("click", function () { show(i + 1); });
+    fig.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        show(i + (e.key === "ArrowLeft" ? -1 : 1));
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+    var x0 = null, swiped = false;
+    var stage = fig.querySelector(".slides-stage");
+    stage.addEventListener("pointerdown", function (e) { x0 = e.clientX; swiped = false; });
+    stage.addEventListener("pointerup", function (e) {
+      if (x0 === null) { return; }
+      var dx = e.clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 40) { swiped = true; show(i + (dx < 0 ? 1 : -1)); }
+    });
+    // A swipe isn't a tap: don't open the enlarged view after one.
+    stage.addEventListener("click", function (e) {
+      if (swiped) { e.stopPropagation(); swiped = false; }
+    }, true);
+    show(0);
+  }); });
+
+  // The end of the page (previous / next / all work) fades in the first
+  // time the reader gets there on each visit: when it's fully on screen in
+  // the upper part of the window, or the page has reached its end. After
+  // that it stays until the next visit (including coming back with Back).
+  whenReady(function () {
+    var end = document.querySelector(".project-end");
+    if (!end) { return; }
+    function check() {
+      var r = end.getBoundingClientRect(), h = window.innerHeight;
+      var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if ((r.top < h * 0.7 && r.bottom <= h) || (atBottom && r.top < h)) {
+        end.classList.add("fade-in");
+        end.classList.remove("fade-pending");
+        window.removeEventListener("scroll", check);
+        window.removeEventListener("resize", check);
+      }
+    }
+    function arm() {
+      end.classList.remove("fade-in", "fade-pending");
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+      if (end.getBoundingClientRect().top < window.innerHeight) { return; }   // already on screen
+      end.classList.add("fade-pending");
+      window.addEventListener("scroll", check, { passive: true });
+      window.addEventListener("resize", check);
+    }
+    arm();
+    // Coming back with Back/Forward can restore the page as it was; treat
+    // that as a new visit too.
+    window.addEventListener("pageshow", function (e) { if (e.persisted) { arm(); } });
+  });
+
+  // Code blocks get a Copy button (handy for a citation or a command).
+  whenReady(function () {
+    document.querySelectorAll(".page div.highlighter-rouge, .page figure.highlight").forEach(function (box) {
+      if (box.parentElement.closest(".highlighter-rouge, figure.highlight")) { return; }
+      var code = box.querySelector("pre code") || box.querySelector("pre");
+      if (!code) { return; }
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "code-copy"; btn.textContent = "Copy";
+      var shade = box.querySelector(".highlight") || box;
+      btn.style.backgroundColor = getComputedStyle(shade).backgroundColor;
+      btn.addEventListener("click", function () {
+        var text = code.innerText.replace(/\n$/, "");
+        function done() {
+          btn.textContent = "Copied"; btn.classList.add("copied");
+          clearTimeout(btn._t);
+          btn._t = setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {});
+        }
+      });
+      box.appendChild(btn);
+    });
+  });
+
+  // Left and right arrow keys go to the previous and next project, unless
+  // the reader is typing, using a video's controls, or looking at an
+  // enlarged image.
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") { return; }
+    var t = e.target;
+    if (t.closest && t.closest("input, textarea, select, video, audio, [contenteditable], pre, .media-slides")) { return; }
+    if (root.classList.contains("lightbox-open")) { return; }
+    var link = document.querySelector(e.key === "ArrowLeft" ? 'a[rel="prev"]' : 'a[rel="next"]');
+    if (link) { window.location.href = link.href; }
+  });
+
+  // Links that leave this page for another site, or open a file (a PDF, an
+  // image, a video...), open in a new tab, so the project page stays where
+  // the reader left it. Links within the site and to sections stay put.
+  document.addEventListener("DOMContentLoaded", function () {
+    var FILE = /\.(pdf|png|jpe?g|gif|webp|svg|mp4|mov|m4v|webm|zip|slx|ipynb|csv)$/i;
+    document.querySelectorAll(".page a[href]").forEach(function (a) {
+      if (a.closest(".toc, .project-pager")) { return; }
+      var url = new URL(a.getAttribute("href"), location.href);
+      var away = url.host !== location.host || FILE.test(url.pathname);
+      if (!away || a.target) { return; }
+      a.target = "_blank";
+      a.rel = "noopener";
+      var note = document.createElement("span");
+      note.className = "visually-hidden";
+      note.textContent = " (opens in a new tab)";
+      a.appendChild(note);
+    });
+  });
+})();
+</script>

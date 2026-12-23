@@ -1,8 +1,11 @@
 title: Matthew Gu
 author: Matthew Gu
 description: "AI & Robotics | Computer Science & Industrial Engineering at Northeastern"
+show_tagline: true    # true shows the description under your name in the header
+og_image: /images/preview.png   # the picture when a page is shared (LinkedIn, iMessage...)
+citation_colors: earth   # citations (BibTeX) on paper pages: mono, earth, sky, melon or apple
 
-remote_theme: matthewygu/camino
+remote_theme: matthewygu/camino@290fd0949a8869edb0e58a25bb931930a8444bdb
 
 plugins:
   - jekyll-remote-theme
@@ -47,13 +50,22 @@ kramdown:
 
 url: "https://matthewygu.github.io"
 
-# Folders that only show on your local preview (localhost:4000), never on the
-# live site. projects/example is the reference page for writing projects;
-# local/ holds the local-preview favicon (with the amber dot).
+# Only on your local preview (localhost:4000), never on the live site.
+# projects/example is the exemplar project page and projects/example-paper
+# the exemplar research page; the -2 and -3 folders are fillers for trying
+# previous/next. local/ holds the local-preview favicon (with the amber dot).
 local_only:
   - projects/example
+  - projects/example-2
+  - projects/example-3
+  - projects/example-paper
+  - projects/example-paper-2
+  - projects/example-paper-3
   - local
 
-# Tools in this folder that aren't part of the site.
+# Extra nav links shown only on your local preview (same format as navigation)
+local_navigation:
+
+# Tools in the repo that are not part of the site
 exclude:
   - shrink

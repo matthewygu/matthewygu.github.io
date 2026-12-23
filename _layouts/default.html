@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+{%- comment -%}
+  Replaces the theme's default layout (matthewygu/camino), with the same
+  pieces in the same order. Two differences: the page is valid HTML (the nav
+  and footer sit inside <body>), and the theme's own link-preview tags are
+  gone. Those sat outside <head>, with an empty description and a relative
+  address, and they could override the complete set in _includes/head.html.
+{%- endcomment -%}
+<html lang="en">
+    {% include head.html %}
+    <body>
+        {% include navbar.html %}
+        <div class="main">
+            {{ content }}
+        </div>
+        {% include footer.html %}
+        {% include scripts.html %}
+    </body>
+</html>

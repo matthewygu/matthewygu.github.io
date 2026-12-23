@@ -357,3 +357,94 @@
     font-weight: bold;
   }
 }
+
+/* ---------- Citations (```bibtex): open, monochrome until you point ----------
+   Only BibTeX blocks look like this; other code keeps GitHub's familiar
+   colors. No box at all: the citation sits right on the page with room
+   to breathe between lines, in black, white and gray, so it never
+   distracts. Point at it (or Tab to its Copy button) and it fades into
+   the palette you chose, then back to gray when you move away, even
+   right after clicking Copy (a click doesn't hold the color). On touch
+   screens it simply stays monochrome. Choose the palette in _config.yml
+   (or in one page's front matter):
+     citation_colors: mono    (the default) stays monochrome
+     citation_colors: earth   lively: leaf green, with ocean-blue values
+     citation_colors: sky     the clear blue of a sky, as highlights
+     citation_colors: melon   watermelon red and rind green, as highlights
+     citation_colors: apple   Apple's indigo and blue, as highlights
+   Every word passes the readability (contrast) standard, in gray and in
+   color; the braces are deliberately fainter, since nobody needs to read
+   them. */
+.language-bibtex .highlight,
+.language-bibtex .highlight pre { background: transparent !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; }
+.language-bibtex pre.highlight { padding: 0.25rem 0; line-height: 1.8; }
+.language-bibtex .highlight .s  { color: #3a3a3c; }
+.language-bibtex .highlight .na { color: #76767b; }
+.language-bibtex .highlight .p  { color: #b4b4b9; }
+.language-bibtex .highlight .nc { color: #6e6e73; }
+.language-bibtex .highlight .nl { color: #1d1d1f; font-weight: 600; }
+:root[data-theme="dark"] .language-bibtex .highlight .s  { color: #e5e5ea; }
+:root[data-theme="dark"] .language-bibtex .highlight .na { color: #98989d; }
+:root[data-theme="dark"] .language-bibtex .highlight .p  { color: #5c5c61; }
+:root[data-theme="dark"] .language-bibtex .highlight .nc { color: #8e8e93; }
+:root[data-theme="dark"] .language-bibtex .highlight .nl { color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .language-bibtex .highlight .s  { color: #e5e5ea; }
+  :root:not([data-theme="light"]) .language-bibtex .highlight .na { color: #98989d; }
+  :root:not([data-theme="light"]) .language-bibtex .highlight .p  { color: #5c5c61; }
+  :root:not([data-theme="light"]) .language-bibtex .highlight .nc { color: #8e8e93; }
+  :root:not([data-theme="light"]) .language-bibtex .highlight .nl { color: #ffffff; }
+}
+
+/* The palette fades in on hover: a gentle 0.35 s in, a slower 0.5 s out,
+   the same timing as the research list. */
+@media (hover: hover) {
+  .language-bibtex .highlight span { transition: color 0.5s ease; }
+  .language-bibtex:is(:hover, :has(:focus-visible)) .highlight span { transition: color 0.35s ease-out; }
+
+  /* Earth, lively: leaf green for the entry type and key, ocean blue for the values. */
+  .cite-earth .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nc { color: #16803c; }
+  .cite-earth .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nl { color: #16803c; }
+  .cite-earth .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .s { color: #0a63c9; }
+  :root[data-theme="dark"] .cite-earth .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nc { color: #4fd27f; }
+  :root[data-theme="dark"] .cite-earth .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nl { color: #4fd27f; }
+  :root[data-theme="dark"] .cite-earth .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .s { color: #8ec5ff; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cite-earth .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nc { color: #4fd27f; }
+    :root:not([data-theme="light"]) .cite-earth .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nl { color: #4fd27f; }
+    :root:not([data-theme="light"]) .cite-earth .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .s { color: #8ec5ff; }
+  }
+
+  /* Sky: the clear blue of a photo of clouds over hills. */
+  .cite-sky .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nc { color: #2c78b4; }
+  .cite-sky .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nl { color: #2c78b4; }
+  :root[data-theme="dark"] .cite-sky .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nc { color: #7cc0ee; }
+  :root[data-theme="dark"] .cite-sky .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nl { color: #7cc0ee; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cite-sky .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nc { color: #7cc0ee; }
+    :root:not([data-theme="light"]) .cite-sky .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nl { color: #7cc0ee; }
+  }
+
+  /* Melon: watermelon red for the entry type, rind green for the key. */
+  .cite-melon .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nc { color: #cb2020; }
+  .cite-melon .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nl { color: #1c8245; }
+  :root[data-theme="dark"] .cite-melon .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nc { color: #f57e7e; }
+  :root[data-theme="dark"] .cite-melon .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nl { color: #6de39d; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cite-melon .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nc { color: #f57e7e; }
+    :root:not([data-theme="light"]) .cite-melon .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nl { color: #6de39d; }
+  }
+
+  /* Apple: the system indigo and blue, deepened just enough to read as text. */
+  .cite-apple .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nc { color: #5856d6; }
+  .cite-apple .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nl { color: #007aff; }
+  :root[data-theme="dark"] .cite-apple .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nc { color: #7d7aff; }
+  :root[data-theme="dark"] .cite-apple .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nl { color: #409cff; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cite-apple .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nc { color: #7d7aff; }
+    :root:not([data-theme="light"]) .cite-apple .language-bibtex:is(:hover, :has(:focus-visible)) .highlight .nl { color: #409cff; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .language-bibtex .highlight span { transition: none !important; }
+}

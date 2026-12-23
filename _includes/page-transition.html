@@ -1,0 +1,36 @@
+{%- comment -%}
+  Page-to-page transition: a soft fade-through. The old page fades away
+  first, then the new one fades in, so the black header melts into the light
+  page (or back) with nothing sliding across the screen. What both pages
+  share stays still: the theme switch and local badge, the black header
+  between About, Work, and Coursework, and the light bar between projects.
+  Uses the browser's cross-page View Transitions (Chrome, Edge, Safari 18.2+);
+  other browsers load the page normally. Included by head.html.
+{%- endcomment -%}
+<style>
+  @view-transition { navigation: auto; }
+
+  .nav-header { view-transition-name: site-header; }  /* project pages rename it site-bar */
+  .theme-switch { view-transition-name: site-theme; }
+  .local-badge { view-transition-name: site-badge; }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.28s;
+    animation-timing-function: ease;
+  }
+
+  /* Fade out first, then fade in, with only a sliver of overlap. */
+  ::view-transition-old(root),
+  ::view-transition-old(site-header):only-child,
+  ::view-transition-old(site-bar):only-child {
+    animation: vt-fade-out 0.12s ease-in both;
+  }
+  ::view-transition-new(root),
+  ::view-transition-new(site-header):only-child,
+  ::view-transition-new(site-bar):only-child {
+    animation: vt-fade-in 0.18s ease-out 0.1s both;
+  }
+
+  @keyframes vt-fade-out { to { opacity: 0; } }
+  @keyframes vt-fade-in { from { opacity: 0; } }
+</style>

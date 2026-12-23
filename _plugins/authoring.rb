@@ -9,10 +9,22 @@
 #
 #   Images   An image on its own line becomes a figure. An *italic line*
 #            directly under it (or under a <video>) becomes its caption.
+#   Groups   Several images on one line sit side by side, at equal heights,
+#            on every screen. A style line under them changes that:
+#              {: .slides}  one image at a time, with left/right arrows
+#              {: .stack}   side by side on computers, stacked on phones
+#              {: width="60%"}  the whole group at that width, centered
+#            (combine them: {: .stack width="60%"})
+#            ![Plots](plots.pdf#pages) shows every page of a PDF as slides
+#            (#pages=2-4 for some of them).
+#   Tables   An *italic line* after a table (with a blank line between)
+#            becomes the table's caption. {: width="60%"} on the line right
+#            under the table sets its width (centered); phones show it full.
 #
 # You shouldn't need to edit this file.
 
 require "strscan"
+require "open3"
 
 module PageAuthoring
   MARKDOWN_EXTS = %w[.md .markdown].freeze
@@ -131,18 +143,151 @@ module PageAuthoring
     IMG = %r{(?:<a\b[^>]*>\s*)?<img\b[^>]*>(?:\s*</a>)?}
     # A caption is one italic line and nothing else (no second </em> inside).
     CAPTION = %r{<em>((?:(?!</em>).)*)</em>}m
-    IMAGE_PARA = %r{<p>\s*(#{IMG})\s*(?:(?:<br\s*/?>)?\s*#{CAPTION}\s*)?</p>}m
+    # One image, maybe with a style line under it ({: width="50%"}) and a
+    # caption: in the same paragraph, or (after a style line) the next one.
+    IMAGE_PARA = %r{<p((?:\s+[a-z-]+="[^"]*")*)>\s*(#{IMG})\s*(?:(?:<br\s*/?>)?\s*#{CAPTION}\s*)?</p>(?:(\s*)<p>\s*#{CAPTION}\s*</p>)?}m
     # Directly under the video (one line break); after a blank line it's a normal paragraph.
     VIDEO_CAPTION = %r{^(<video\b[^>]*>(?:(?!</video>).)*</video>)[ \t]*\n<p>\s*#{CAPTION}\s*</p>}m
+    # A table, then (optionally) a paragraph that is only an italic line.
+    TABLE_CAPTION = %r{(<table\b(?:(?!</table>).)*</table>)(?:\s*<p>\s*#{CAPTION}\s*</p>)?}m
+
+    # A paragraph of two or more images (on one line, or on lines with no
+    # blank line between), maybe with a style class from {: .slides} and a
+    # caption: in the same paragraph, or (after a style line) the next one.
+    GROUP_PARA = %r{<p((?:\s+[a-z-]+="[^"]*")*)>\s*(#{IMG}(?:\s*(?:<br\s*/?>)?\s*#{IMG})+)\s*(?:(?:<br\s*/?>)?\s*#{CAPTION}\s*)?</p>(?:(\s*)<p>\s*#{CAPTION}\s*</p>)?}m
+    PDF_PAGES = %r{<img\b[^>]*?\bsrc="([^"]+?\.pdf)#pages(?:=([0-9,\- ]+))?"[^>]*>}i
 
     module_function
 
     SIZE_ATTR = /\s(width|height)="([^"]+)"/
 
-    def apply(html)
+    def apply(html, doc = nil)
       html = html.gsub(/<img\b[^>]*>/) { |img| sized(img) }
-      html = html.gsub(IMAGE_PARA) { figure(lazy(Regexp.last_match(1)), Regexp.last_match(2)) }
-      html.gsub(VIDEO_CAPTION) { figure(Regexp.last_match(1), Regexp.last_match(2)) }
+      html = html.gsub(PDF_PAGES) { pdf_pages(Regexp.last_match(0), Regexp.last_match(1), Regexp.last_match(2), doc) }
+      html = html.gsub(GROUP_PARA) do
+        m = Regexp.last_match
+        attrs = m[1].to_s
+        classes = attrs[/\sclass="([^"]*)"/, 1].to_s.split
+        width = attrs[/\swidth="([^"]*)"/, 1]
+        items = m[2].scan(IMG)
+        caption = m[3]
+        trailing = m[5]
+        # A caption paragraph after a style line belongs to the group too.
+        if trailing && caption.nil? && (!classes.empty? || width)
+          caption = trailing
+          trailing = nil
+        end
+        out = group(items, classes, caption, width)
+        trailing ? out + m[4].to_s + "<p><em>#{trailing}</em></p>" : out
+      end
+      html = html.gsub(IMAGE_PARA) do
+        m = Regexp.last_match
+        attrs = m[1].to_s
+        img = m[2]
+        caption = m[3]
+        trailing = m[5]
+        width = attrs[/\swidth="([^"]*)"/, 1]
+        # A style line's width sizes the image itself, the same as writing
+        # {: width="50%"} right after it; a caption after a style line belongs
+        # to the image too.
+        img = sized(img.sub(/<img\b/, %(<img width="#{width}"))) if width && img !~ /\swidth="/
+        if trailing && caption.nil? && !attrs.strip.empty?
+          caption = trailing
+          trailing = nil
+        end
+        out = figure(lazy(img), caption)
+        # A width you set sizes the figure itself (the image then fills it), so
+        # the caption follows the image's width, as it does for groups and
+        # tables. (Height-only sizes stay on the image.)
+        if (w = img[/\sstyle="width:\s*([^;"]+);?"/, 1]) && img !~ /<a\b/
+          bare = img.sub(/\sstyle="[^"]*"/, "").sub(/\swidth="[^"]*"/, "")
+          out = figure(lazy(bare), caption).sub("<figure>", %(<figure class="sized-img" style="width: #{w}; margin-left: auto; margin-right: auto">))
+        end
+        trailing ? out + m[4].to_s + "<p><em>#{trailing}</em></p>" : out
+      end
+      html = html.gsub(VIDEO_CAPTION) { figure(Regexp.last_match(1), Regexp.last_match(2)) }
+      html.gsub(TABLE_CAPTION) { table_figure(Regexp.last_match(1), Regexp.last_match(2)) }
+    end
+
+    # A table with a caption, a size ({: width="60%"} on the line under it), or
+    # both becomes a figure; a sized table is centered in the column (and
+    # full width on phones, where a narrower table would only be cramped).
+    def table_figure(table, caption)
+      width = table[/\A<table\b[^>]*?\swidth="([^"]+)"/, 1]
+      return table if caption.nil? && width.nil?
+
+      table = table.sub(/\A(<table\b[^>]*?)\swidth="[^"]+"/, '\\1')
+      style = ""
+      if width
+        width = "#{width}px" if width.match?(/\A\d+(\.\d+)?\z/)
+        style = %( style="width: #{width}; margin-left: auto; margin-right: auto")
+      end
+      cap = caption.to_s.strip.empty? ? "" : "<figcaption>#{caption.strip}</figcaption>"
+      %(<figure class="table#{width ? " sized" : ""}"#{style}>#{table}#{cap}</figure>)
+    end
+
+    # Side by side (a row) or one at a time (slides).
+    def group(items, classes, caption, width = nil)
+      cap = caption.to_s.strip.empty? ? "" : "<figcaption>#{caption.strip}</figcaption>"
+      # {: width="60%"} on the style line: the whole group at that width,
+      # centered (phones show it full width).
+      sized = ""
+      if width
+        width = "#{width}px" if width.match?(/\A\d+(\.\d+)?\z/)
+        sized = %( style="width: #{width}; margin-left: auto; margin-right: auto")
+      end
+      slides = classes.include?("slides") || items.any? { |i| i.include?('data-group="slides"') }
+      if slides
+        imgs = items.map { |i| i.sub(/\sloading="[^"]*"/, "") }
+        prev = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        nxt = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        %(<figure class="media-slides#{width ? " sized" : ""}"#{sized} tabindex="0" aria-roledescription="slides"><div class="slides-stage">#{imgs.join}</div>) +
+          %(<div class="slides-bar"><button type="button" class="slides-prev" aria-label="Previous">#{prev}</button>) +
+          %(<span class="slides-count" aria-live="polite">1 / #{imgs.size}</span>) +
+          %(<button type="button" class="slides-next" aria-label="Next">#{nxt}</button></div>#{cap}</figure>)
+      else
+        extra = classes.include?("stack") ? " stack" : ""
+        extra += " sized" if width
+        %(<figure class="media-row#{extra}"#{sized}><div class="media-row-items" style="--n: #{items.size}">#{items.map { |i| lazy(i) }.join}</div>#{cap}</figure>)
+      end
+    end
+
+    # ![Plots](plots.pdf#pages) -> one image per page (#pages=2-4: some pages),
+    # marked to show as slides. The PDF plugin turns each page into a picture.
+    def pdf_pages(img, src, range, doc)
+      count = pdf_page_count(src, doc)
+      pages = parse_range(range, count)
+      pages = [1] if pages.empty?
+      alt = img[/\salt="([^"]*)"/, 1].to_s
+      pages.map do |n|
+        page_img = img.sub(/\ssrc="[^"]*"/, %( src="#{src}#page=#{n}"))
+        page_img = page_img.sub(/\salt="[^"]*"/, %( alt="#{alt}#{alt.empty? ? "" : ", "}page #{n}"))
+        page_img.sub("<img ", '<img data-group="slides" ')
+      end.join(" ")
+    end
+
+    def parse_range(range, count)
+      return (1..count).to_a if range.nil? || range.strip.empty?
+
+      range.split(",").flat_map do |part|
+        a, b = part.strip.split("-").map(&:to_i)
+        b ? (a..b).to_a : [a]
+      end.select { |n| n >= 1 && n <= count }.uniq
+    end
+
+    def pdf_page_count(src, doc)
+      return 1 unless doc
+      site = doc.site
+      url = doc.url.to_s
+      dir = url.end_with?("/") ? url : File.dirname(url) + "/"
+      path = src.start_with?("/") ? src : dir + src
+      file = File.join(site.source, File.expand_path(path, "/"))
+      out, _err, status = Open3.capture3("pdfinfo", file)
+      return 1 unless status.success?
+      (out[/^Pages:\s+(\d+)/, 1] || "1").to_i
+    rescue Errno::ENOENT
+      Jekyll.logger.warn "PDF pages:", "pdfinfo isn't installed (brew install poppler); showing page 1 only."
+      1
     end
 
     def figure(media, caption)
@@ -179,5 +324,5 @@ Jekyll::Hooks.register [:pages, :documents], :pre_render do |doc, payload|
 end
 
 Jekyll::Hooks.register [:pages, :documents], :post_convert do |doc|
-  doc.content = PageAuthoring::Figures.apply(doc.content) if PageAuthoring.markdown?(doc)
+  doc.content = PageAuthoring::Figures.apply(doc.content, doc) if PageAuthoring.markdown?(doc)
 end

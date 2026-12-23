@@ -1,0 +1,29 @@
+{%- comment -%} The course rows of one section, in page order. {%- endcomment -%}
+{%- include coursework/sorted.html section=include.section -%}
+{%- for cwr_key in cwk_order -%}
+{%- assign cwr_i = cwr_key | slice: -3, 3 | plus: 0 -%}
+{%- assign c = cwk_courses[cwr_i] -%}
+{%- include coursework/status.html course=c -%}
+{%- assign cwr_desc = c.description | strip -%}
+{%- assign cwr_num = c.number | plus: 0 -%}
+{% if cwr_desc != "" %}
+    <details class="course{% if cws_status == 'planned' %} course-planned{% endif %}" id="{{ c.subject | downcase }}{{ c.number }}">
+      <summary class="course-row">
+        <span class="course-name">{{ c.subject }} {{ c.number }} {{ c.title }}{% if cw_grad and cwr_num >= cw_grad %}{% include level-badge.html %}{% endif %}</span>
+        <span class="course-when">{{ cws_label }}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </summary>
+      <div class="course-about">{{ cwr_desc | markdownify }}
+        {%- if jekyll.environment != "production" %}
+        <button type="button" class="course-copy" data-link="/coursework.html#{{ c.subject | downcase }}{{ c.number }}"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M9 11.5l-1 1A2.5 2.5 0 014.5 9l1-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Copy link</span></button>
+        {%- endif %}
+      </div>
+    </details>
+{% else %}
+    <div class="course{% if cws_status == 'planned' %} course-planned{% endif %}" id="{{ c.subject | downcase }}{{ c.number }}">
+      <div class="course-row">
+        <span class="course-name">{{ c.subject }} {{ c.number }} {{ c.title }}{% if cw_grad and cwr_num >= cw_grad %}{% include level-badge.html %}{% endif %}</span>
+        <span class="course-when">{{ cws_label }}</span>
+      </div>
+    </div>
+{% endif %}
+{%- endfor -%}

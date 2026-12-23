@@ -1,0 +1,17 @@
+{%- comment -%}
+  Decides what a course shows. Needs cw_now and cw_last (set in the layout).
+  Sets cws_status: done / current / registered / planned / invalid,
+  and cws_label: the text on the right of the row.
+{%- endcomment -%}
+{%- include coursework/term.html term=include.course.term -%}
+{%- if cwt_index < 0 -%}
+  {%- assign cws_status = "invalid" -%}{%- assign cws_label = include.course.term -%}
+{%- elsif cwt_index < cw_now -%}
+  {%- assign cws_status = "done" -%}{%- assign cws_label = cwt_label -%}
+{%- elsif cwt_index == cw_now -%}
+  {%- assign cws_status = "current" -%}{%- assign cws_label = "In progress" -%}
+{%- elsif cwt_index <= cw_last -%}
+  {%- assign cws_status = "registered" -%}{%- assign cws_label = "Registered" -%}
+{%- else -%}
+  {%- assign cws_status = "planned" -%}{%- assign cws_label = "Planned" -%}
+{%- endif -%}

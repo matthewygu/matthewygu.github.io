@@ -7,6 +7,14 @@ layout: default
 {% endcomment %}
 {% include style.html %}
 <style>
+  /* Phones: the photo lives on the About page; here the header is just the
+     name and the links, so the page's content starts right away. */
+  @media (max-width: 600px) {
+    .nav-header .nav-profile { display: none !important; }
+    .nav-header { padding-top: 18px !important; padding-bottom: 12px !important; }
+    .nav-header h1 { font-size: 1.5em !important; margin-top: 0 !important; }
+    .local-badge { display: none !important; }
+  }
   .nav-links .nav-link[href$="work.html"] {
     opacity: 1 !important;
     font-weight: 600 !important;
@@ -22,7 +30,11 @@ layout: default
   <h2>Projects</h2>
 
   <div class="projects">
-  {% for p in site.data.work.projects %}
+  {% comment %} The cards, plus the local-only example cards on your local preview. {% endcomment %}
+  {% assign projects = site.data.work.projects | default: "" %}
+  {% if projects == "" %}{% assign projects = "" | split: "," %}{% endif %}
+  {% if jekyll.environment != "production" and site.data.work.local_projects %}{% assign projects = projects | concat: site.data.work.local_projects %}{% endif %}
+  {% for p in projects %}
     {% comment %} Project folders: always link with the trailing slash, so the
        page's own images (written as plain file names) load. {% endcomment %}
     {% assign href = p.link %}
@@ -38,50 +50,75 @@ layout: default
     {% endif %}
     <div class="card">
       <div class="card-thumb">
-        {% if img %}<img src="{{ img | relative_url }}" alt="" loading="lazy">{% endif %}
+        {% if img %}<img src="{{ img | relative_url }}" alt="" loading="lazy"{% if p.image_position %} style="object-position: {{ p.image_position }}"{% endif %}>{% endif %}
       </div>
       <div class="card-body">
+        {% if p.label %}<p class="card-label">{{ p.label }}</p>{% endif %}
         <h3 class="card-title"><a href="{{ href | relative_url }}">{{ p.title }}</a></h3>
         {% if p.summary %}<p>{{ p.summary }}</p>{% endif %}
       </div>
     </div>
   {% endfor %}
-  {% comment %} The example page's card: only on your local preview, like the page itself. {% endcomment %}
-  {% if jekyll.environment != "production" %}
-    <div class="card">
-      <div class="card-thumb">
-        <img src="{{ '/projects/example/sample-wide.jpg' | relative_url }}" alt="" loading="lazy">
-      </div>
-      <div class="card-body">
-        <h3 class="card-title"><a href="{{ '/projects/example/' | relative_url }}">Example page</a></h3>
-        <p>Everything a project page can do. Only on your local preview.</p>
-      </div>
-    </div>
-  {% endif %}
   </div>
 
-  {% if site.data.work.research.size > 0 %}
+  {% comment %} Research: one entry per paper, with an optional picture on the
+     left. Your local preview also shows local_research (sample entries). {% endcomment %}
+  {% assign research = site.data.work.research %}
+  {% if research == nil %}{% assign research = "" | split: "" %}{% endif %}
+  {% if jekyll.environment != "production" and site.data.work.local_research %}{% assign research = research | concat: site.data.work.local_research %}{% endif %}
+  {% if research.size > 0 %}
   <hr>
 
   <h2>Research</h2>
 
-  {% for r in site.data.work.research %}
-  <div class="entry">
-    <h3>{{ r.title }}</h3>
-    {% if r.authors or r.venue %}
-    <p class="meta">
-      {{ r.authors | markdownify | remove: '<p>' | remove: '</p>' | strip }}{% if r.authors and r.venue %} · {% endif %}{{ r.venue }}
-    </p>
+  <div class="pubs">
+  {% for r in research %}
+    {% assign r_href = r.link %}
+    {% if r.image %}
+      {% assign r_first = r.image | slice: 0 %}
+      {% if r_first == "/" or r.image contains "://" %}{% assign r_img = r.image %}{% else %}{% assign r_img = r.image | prepend: "/" | relative_url %}{% endif %}
+      {% assign r_ext = r.image | split: "." | last | downcase %}
     {% endif %}
-    {% if r.summary %}<p>{{ r.summary }}</p>{% endif %}
-    {% if r.links %}
-    <p class="links">
-      {% for l in r.links %}<a href="{{ l.url }}">{{ l.label }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}
-    </p>
-    {% endif %}
-  </div>
+    <article class="pub{% if r.image %} has-thumb{% endif %}">
+      {% if r.image %}
+      {% if r_href %}<a class="pub-thumb" href="{{ r_href }}" tabindex="-1" aria-hidden="true">{% else %}<div class="pub-thumb">{% endif %}
+        {% if r_ext == "mp4" or r_ext == "webm" or r_ext == "mov" or r_ext == "m4v" %}
+        <video src="{{ r_img }}" autoplay muted loop playsinline style="object-position: {{ r.image_position | default: 'center' }}"></video>
+        {% else %}
+        <img src="{{ r_img }}" alt="" loading="lazy" style="object-position: {{ r.image_position | default: 'center' }}">
+        {% endif %}
+      {% if r_href %}</a>{% else %}</div>{% endif %}
+      {% endif %}
+      <div class="pub-body">
+        <h3 class="pub-title">{% if r_href %}<a href="{{ r_href }}">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}</h3>
+        {% if r.authors %}<p class="pub-authors">{{ r.authors | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>{% endif %}
+        {% if r.venue or r.note %}<p class="pub-venue">{{ r.venue }}{% if r.venue and r.note %} · {% endif %}{% if r.note %}<strong>{{ r.note }}</strong>{% endif %}</p>{% endif %}
+        {% if r.role %}<p class="pub-role">{{ r.role }}</p>{% endif %}
+        {% if r.summary %}<p class="pub-role">{{ r.summary }}</p>{% endif %}
+        {% if r.links %}
+        <p class="pub-links link-line">
+          {% for l in r.links %}<a href="{{ l.url }}">{% include link-icon.html link=l %}<span>{{ l.label }}</span></a>{% endfor %}
+        </p>
+        {% endif %}
+      </div>
+    </article>
   {% endfor %}
+  </div>
   {% endif %}
 
   {{ content }}
 </div>
+
+<script>
+  // Research pictures that are videos play only while on screen.
+  (function () {
+    var vids = document.querySelectorAll(".pub-thumb video");
+    if (!vids.length || !("IntersectionObserver" in window)) { return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { var p = e.target.play(); if (p && p.catch) { p.catch(function () {}); } } else { e.target.pause(); }
+      });
+    });
+    vids.forEach(function (v) { io.observe(v); });
+  })();
+</script>

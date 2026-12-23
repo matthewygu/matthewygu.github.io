@@ -5,6 +5,51 @@
 <head>
     <meta charset="UTF-8">
     <title>{{ page.title }} - {{ site.title }}</title>
+    {% comment %}
+      Link previews: the card LinkedIn, iMessage, Slack, and others show when
+      someone shares a page. Title and description come from the page; the
+      picture is, in order: the page's  image:  in its front matter, the
+      project's card thumbnail in _data/work.yml, then og_image in
+      _config.yml (the site-wide preview card).
+      For a project, a wide picture (about 1200 x 630) previews best.
+    {% endcomment %}
+    {% assign og_title = page.title %}
+    {% if page.url == "/" or page.url == "/index.html" %}{% assign og_title = site.title %}{% endif %}
+    {% assign og_desc = page.summary | default: page.description %}
+    {% assign og_img = page.image %}
+    {% comment %} A project page also takes its card's picture and summary. {% endcomment %}
+    {% for p in site.data.work.projects %}
+      {% assign p_link = p.link | append: "/" | replace: "//", "/" %}
+      {% if p_link == page.url %}
+        {% if p.image and og_img == nil %}
+          {% assign first = p.image | slice: 0 %}
+          {% if first == "/" or p.image contains "://" %}{% assign og_img = p.image %}{% else %}{% assign og_img = p_link | append: p.image %}{% endif %}
+        {% endif %}
+        {% unless og_desc %}{% assign og_desc = p.summary %}{% endunless %}
+      {% endif %}
+    {% endfor %}
+    {% comment %} A paper page takes its Research entry's picture and summary
+       (a Research picture is a path from the site's top folder). {% endcomment %}
+    {% for r in site.data.work.research %}
+      {% unless r.link %}{% continue %}{% endunless %}
+      {% assign r_link = r.link | append: "/" | replace: "//", "/" %}
+      {% if r_link == page.url %}
+        {% assign r_ext = r.image | split: "." | last | downcase %}
+        {% if r.image and og_img == nil %}{% unless r_ext == "mp4" or r_ext == "webm" or r_ext == "mov" or r_ext == "m4v" %}{% assign og_img = r.image %}{% endunless %}{% endif %}
+        {% unless og_desc %}{% assign og_desc = r.summary %}{% endunless %}
+      {% endif %}
+    {% endfor %}
+    {% comment %} Nothing more specific: fall back to the site's description. {% endcomment %}
+    {% assign og_desc = og_desc | default: site.description %}
+    {% assign og_img = og_img | default: site.og_image | default: site.camino.nav_profile.img_url %}
+    {% unless og_img contains "://" %}{% assign og_img = og_img | prepend: "/" | replace: "//", "/" | absolute_url %}{% endunless %}
+    <meta name="description" content="{{ og_desc | strip_html | escape }}">
+    <meta property="og:title" content="{{ og_title | escape }}">
+    <meta property="og:description" content="{{ og_desc | strip_html | escape }}">
+    <meta property="og:image" content="{{ og_img }}">
+    <meta property="og:url" content="{{ page.url | absolute_url }}">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="{{ site.baseurl }}/assets/camino.css"/>
     <link id="camino-light" rel="stylesheet" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" href="{{ site.baseurl }}/assets/camino-light.css"/>
     <link id="camino-dark" rel="stylesheet" media="(prefers-color-scheme: dark)" href="{{ site.baseurl }}/assets/camino-dark.css"/>
@@ -46,29 +91,6 @@
 
     <meta name="theme-color" content="{{ site.camino.theme.navbar }}">
 
-    {% comment %} "Local preview" badge: only when running on your computer.
-       The live site is built by GitHub with JEKYLL_ENV=production, so it never shows. {% endcomment %}
-    {% if jekyll.environment != "production" %}
-    <style>
-      body::before {
-        content: "Local preview";
-        position: fixed;
-        top: 16px;
-        left: 20px;
-        z-index: 999;
-        padding: 5px 12px 5px 24px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        line-height: 1.4;
-        color: #1d1d1f;
-        background: #ffb340 radial-gradient(circle at 13px 50%, #1d1d1f 3px, transparent 3.5px);
-        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
-        pointer-events: none;   /* never blocks a click */
-      }
-    </style>
-    {% endif %}
-
     {% comment %} Math: only on pages that contain some (set by _plugins/authoring.rb). {% endcomment %}
     {% if page.math %}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
@@ -76,4 +98,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
       onload="renderMathInElement(document.body, { delimiters: [ { left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false } ], throwOnError: false });"></script>
     {% endif %}
+    {% comment %} Page-to-page transition: in the head, so the browser knows
+       about it before the page first appears. {% endcomment %}
+    {% include page-transition.html %}
 </head>

@@ -1,0 +1,32 @@
+{%- comment -%}
+  Finds the courses of one section that are showing, in page order.
+  Sets cwk_courses (that section's courses) and cwk_order (positions in
+  cwk_courses, sorted), and cwk_count (how many are showing).
+  Order: subject_order, then course number (course_number_order),
+  then order in courses.yml.
+{%- endcomment -%}
+{%- assign cwk_courses = site.data.courses | where: "section", include.section -%}
+{%- assign cwk_section = site.data.coursework.sections | where: "name", include.section | first -%}
+{%- assign cwk_subjects = cwk_section.subject_order -%}
+{%- unless cwk_subjects -%}{%- assign cwk_subjects = "" | split: "," -%}{%- endunless -%}
+{%- assign cwk_keys = "" -%}
+{%- for cwk_c in cwk_courses -%}
+  {%- include coursework/status.html course=cwk_c -%}
+  {%- assign cwk_show = false -%}
+  {%- if cws_status == "done" or cws_status == "current" or cws_status == "registered" -%}{%- assign cwk_show = true -%}{%- endif -%}
+  {%- if cws_status == "planned" and cw_preview -%}{%- assign cwk_show = true -%}{%- endif -%}
+  {%- if cwk_show -%}
+    {%- assign cwk_rank = cwk_subjects.size -%}
+    {%- for cwk_s in cwk_subjects -%}
+      {%- if cwk_s == cwk_c.subject -%}{%- assign cwk_rank = forloop.index0 -%}{%- endif -%}
+    {%- endfor -%}
+    {%- assign cwk_num = cwk_c.number | plus: 0 -%}
+    {%- if site.data.coursework.course_number_order != "lowest_first" -%}{%- assign cwk_num = 99999 | minus: cwk_num -%}{%- endif -%}
+    {%- assign cwk_key = cwk_rank | prepend: "00" | slice: -2, 2 -%}
+    {%- assign cwk_key = cwk_num | prepend: "00000" | slice: -5, 5 | prepend: cwk_key -%}
+    {%- assign cwk_key = forloop.index0 | prepend: "000" | slice: -3, 3 | prepend: cwk_key -%}
+    {%- assign cwk_keys = cwk_keys | append: cwk_key | append: "," -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign cwk_order = cwk_keys | split: "," | sort -%}
+{%- assign cwk_count = cwk_order.size -%}
