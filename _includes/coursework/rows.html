@@ -6,10 +6,16 @@
 {%- include coursework/status.html course=c -%}
 {%- assign cwr_desc = c.description | strip -%}
 {%- assign cwr_num = c.number | plus: 0 -%}
+{%- comment -%} The title's last word and the G badge stay together, so a long
+   title never leaves the badge alone on a line. {%- endcomment -%}
+{%- assign cwr_words = c.title | split: " " -%}
+{%- assign cwr_title_last = cwr_words | last -%}
+{%- assign cwr_title_rest = cwr_words | pop | join: " " -%}
+{%- if cwr_title_rest != "" -%}{%- assign cwr_title_rest = cwr_title_rest | append: " " -%}{%- endif -%}
 {% if cwr_desc != "" %}
     <details class="course{% if cws_status == 'planned' %} course-planned{% endif %}" id="{{ c.subject | downcase }}{{ c.number }}">
       <summary class="course-row">
-        <span class="course-name">{{ c.subject }} {{ c.number }} {{ c.title }}{% if cw_grad and cwr_num >= cw_grad %}{% include level-badge.html %}{% endif %}</span>
+        <span class="course-name">{{ c.subject }} {{ c.number }} {% if cw_grad and cwr_num >= cw_grad %}{{ cwr_title_rest }}<span class="course-tail">{{ cwr_title_last }}{% include level-badge.html %}</span>{% else %}{{ c.title }}{% endif %}</span>
         <span class="course-when">{{ cws_label }}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </summary>
       <div class="course-about">{{ cwr_desc | markdownify }}
@@ -21,7 +27,7 @@
 {% else %}
     <div class="course{% if cws_status == 'planned' %} course-planned{% endif %}" id="{{ c.subject | downcase }}{{ c.number }}">
       <div class="course-row">
-        <span class="course-name">{{ c.subject }} {{ c.number }} {{ c.title }}{% if cw_grad and cwr_num >= cw_grad %}{% include level-badge.html %}{% endif %}</span>
+        <span class="course-name">{{ c.subject }} {{ c.number }} {% if cw_grad and cwr_num >= cw_grad %}{{ cwr_title_rest }}<span class="course-tail">{{ cwr_title_last }}{% include level-badge.html %}</span>{% else %}{{ c.title }}{% endif %}</span>
         <span class="course-when">{{ cws_label }}</span>
       </div>
     </div>
