@@ -97,7 +97,11 @@
 
   @media (max-width: 600px) {
     .local-badge { display: none !important; }
-    nav.nav-header { justify-content: flex-start !important; }
+    /* Phones: the page links alone, centered. The light/dark switch is left
+       out here (the site follows the phone's own setting, and the switch is
+       still on the About and Work pages, where a choice carries over). */
+    nav.nav-header { justify-content: center !important; }
+    .theme-switch-wrap { display: none !important; }
     /* Phones: no floating icon. On a phone you read near the top of the
        screen, so nothing sits there while you scroll down. Like Safari and
        most reading apps, scrolling up a little brings the bar back (with
@@ -367,6 +371,66 @@
      close together (one way onward), then a quieter gap to the copyright. */
   .main .project-end:has(.pager-link) a.all-work { margin-top: 0.45rem; }
   .main:has(.project-end) { padding-bottom: 6px !important; }
+  /* An open appendix keeps its row in reach while you read through it,
+     like a section header in an iPhone list: once the row reaches the top
+     of the screen it stays there (below the top bar, when that shows), on
+     the same frosted glass as the bar, until the appendix ends. Its arrow,
+     now pointing up, closes it from wherever you are. */
+  details.appendix[open] > summary {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--body-background, #fff);
+    background: color-mix(in srgb, var(--body-background, #fff) 72%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    transition: top 0.2s ease, box-shadow 0.2s ease;
+  }
+  html.top-shown details.appendix[open] > summary { top: 56px; }
+  details.appendix[open] > summary.stuck { box-shadow: 0 1px 0 rgba(128, 128, 128, 0.18); }   /* a hairline while it floats */
+  @media (prefers-reduced-motion: reduce) {
+    details.appendix[open] > summary { transition: none; }
+  }
+
+  /* The end of an open appendix: its bottom line carries the same arrow as
+     the row at the top, now pointing up, set right into a small gap in the
+     line, so the line itself reads as "close here". */
+  .appendix-end { display: none; }
+  details.appendix[open] { border-bottom-color: transparent; }
+  details.appendix[open] > .appendix-end {
+    display: block;
+    position: relative;
+    height: 1px;
+    margin: 1.75rem 0 0;
+    background: rgba(128, 128, 128, 0.18);   /* the same line as before */
+  }
+  .appendix-close {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;                /* the gap in the line, and the tap target */
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: var(--body-background, #fff);
+    /* quiet at rest: a lighter gray and a finer, smaller arrow, close to the
+       line it sits in; it firms up when you point at it */
+    color: color-mix(in srgb, var(--back-link) 55%, transparent);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .appendix-close svg { width: 12px; height: 12px; transform: rotate(180deg); }
+  .appendix-close svg path { stroke-width: 1.3; }
+  @media (hover: hover) {
+    .appendix-close:hover { color: var(--back-link); }
+  }
+  .appendix-close:focus-visible { outline: 2px solid var(--back-link); outline-offset: 2px; }
+
   /* After the appendix row, its line is enough: no second divider */
   .appendix + .project-end { border-top: 0; margin-top: 2.5rem; padding-top: 0; }
   /* The end of the page is the biggest break on it: as much room as a new

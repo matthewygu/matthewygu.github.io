@@ -247,6 +247,34 @@ layout: default
   // Images inside the appendix have no size until it opens.
   document.addEventListener("toggle", function () { images.forEach(mark); }, true);
 
+  // An open appendix's row stays in reach while you read it (see the styles).
+  // While it floats it gets a hairline; closing it from there brings the
+  // appendix's start back into view, instead of leaving you near the footer.
+  document.querySelectorAll("details.appendix").forEach(function (d) {
+    var row = d.querySelector("summary");
+    if (!row) { return; }
+    function floating() { return d.open && d.getBoundingClientRect().top < row.getBoundingClientRect().top - 1; }
+    function mark() { row.classList.toggle("stuck", floating()); }
+    window.addEventListener("scroll", mark, { passive: true });
+    d.addEventListener("toggle", mark);
+    function backToStart() {
+      requestAnimationFrame(function () {
+        var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        row.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+      });
+    }
+    row.addEventListener("click", function () { if (floating()) { backToStart(); } });
+    // The round arrow on the appendix's bottom line closes it too.
+    var end = d.querySelector(".appendix-close");
+    if (end) {
+      end.addEventListener("click", function () {
+        d.open = false;
+        backToStart();
+        row.focus({ preventScroll: true });
+      });
+    }
+  });
+
   function open(img) {
     clearTimeout(hideTimer); // reopening right after closing: cancel the pending hide
     opener = img;

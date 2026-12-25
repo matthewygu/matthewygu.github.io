@@ -11,7 +11,8 @@
 #
 # The words after "appendix" are an optional gray hint on the right saying
 # what's inside. Write the inside as normal Markdown: images, captions,
-# math, and links all work. It looks and opens like a Coursework row.
+# math, and links all work. It looks and opens like a Coursework row. Open,
+# its bottom line carries a small round arrow that closes it again.
 #
 # You shouldn't need to edit this file.
 
@@ -42,6 +43,8 @@ module PageAuthoring
         "<span class=\"course-when\">#{hint}#{CHEVRON}</span>" \
         "</summary>\n" \
         "<div class=\"appendix-body\">\n#{body}\n</div>\n" \
+        "<div class=\"appendix-end\"><button type=\"button\" class=\"appendix-close\" " \
+        "aria-label=\"Close appendix\" title=\"Close appendix\">#{CHEVRON}</button></div>\n" \
         "</details>\n\n"
     end
   end

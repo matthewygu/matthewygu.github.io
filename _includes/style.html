@@ -1,4 +1,9 @@
 <style>
+  /* Phones show text at exactly the sizes set here. Without this, an
+     iPhone may "autosize" some text, enlarging it unevenly: within one line,
+     text that can't wrap (like a course title's last word and its G badge)
+     can end up a different size from the words before it. */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* ---------- Theme colors ---------- */
   :root { --thumb-background: #e8e8ed; }
   @media (prefers-color-scheme: dark) {
@@ -137,6 +142,10 @@
   .theme-switch[aria-checked="true"] .theme-icon[data-icon="dark"] { opacity: 1; }
   @media (prefers-reduced-motion: reduce) {
     .theme-thumb, .theme-icon { transition: none; }
+  }
+  /* theme_switch: computers  shows the switch on computers only */
+  @media (max-width: 600px) {
+    .theme-switch-wrap.computers-only { display: none !important; }
   }
 
   /* ---------- Page content ---------- */
@@ -992,7 +1001,11 @@
 </style>
 
 {% if jekyll.environment != "production" %}<div class="local-badge" title="Only on your computer: the live site doesn't show this">Local preview</div>{% endif %}
-<div class="theme-switch-wrap"><!-- a block wrapper keeps Markdown pages from wrapping the button in <p> -->
+{% comment %} The light/dark switch, set by theme_switch in _config.yml: computers (on
+   computers only), true (everywhere) or false (nowhere). Where it isn't shown, the
+   site simply follows the visitor's own light/dark setting. {% endcomment %}
+{% if site.theme_switch == true or site.theme_switch == "computers" %}
+<div class="theme-switch-wrap{% if site.theme_switch == "computers" %} computers-only{% endif %}"><!-- a block wrapper keeps Markdown pages from wrapping the button in <p> -->
 <button type="button" class="theme-switch" role="switch" aria-checked="false" aria-label="Dark theme" title="Switch light / dark theme">
   <span class="theme-thumb" aria-hidden="true"></span>
   <span class="theme-icon" data-icon="light" aria-hidden="true">
@@ -1010,10 +1023,21 @@
   </span>
 </button>
 </div>
+{% endif %}
 
 <script>
 (function () {
+  // Where the switch isn't shown (theme_switch in _config.yml), a choice saved
+  // by it doesn't apply, so no visitor is stuck in one mode: on phones with
+  // "computers", and everywhere with false (which also clears it).
+  var switchMode = "{% if site.theme_switch == true %}all{% elsif site.theme_switch == "computers" %}computers{% else %}none{% endif %}";
+  var phoneWidth = window.matchMedia("(max-width: 600px)");
+  if (switchMode === "none") { try { localStorage.removeItem("theme"); } catch (e) {} }
+  function switchShown() {
+    return switchMode === "all" || (switchMode === "computers" && !phoneWidth.matches);
+  }
   function saved() {
+    if (!switchShown()) { return null; }
     try { return localStorage.getItem("theme"); } catch (e) { return null; }
   }
   var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -1046,6 +1070,12 @@
   document.addEventListener("DOMContentLoaded", reapply);
   window.addEventListener("load", reapply);
   if (systemDark.addEventListener) { systemDark.addEventListener("change", sync); }
+  if (phoneWidth.addEventListener) {
+    phoneWidth.addEventListener("change", function () {   // crossing the phone width
+      if (window.applyTheme) { window.applyTheme(saved()); }
+      sync();
+    });
+  }
   sync();
 })();
 </script>
