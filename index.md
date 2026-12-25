@@ -49,14 +49,6 @@ links:
     .page .about-list a:hover span { text-decoration-color: currentColor; }
     .page .about-list a:hover .link-icon { color: var(--body-color); }
   }
-  /* Short page: the intro sits a little above the middle of the space
-     between the header and the footer (top and bottom space in a 2:3 ratio),
-     where a block looks centered. Once the page grows, the spacers shrink
-     to nothing and it reads top-down as usual. */
-  .main { display: flex; flex-direction: column; }
-  .main::before { content: ""; flex: 2 1 0; }
-  .main::after { content: ""; flex: 3 1 0; }
-  .main > .page { width: 100%; }
 </style>
 
 <div class="page" markdown="1">
